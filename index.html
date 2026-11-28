@@ -290,6 +290,12 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
 .good span{font-size:clamp(10px,2.9vw,12px);padding:clamp(5px,1.6vw,7px) clamp(10px,2.8vw,14px);letter-spacing:.1em}
 .chips em{font-size:clamp(11.5px,3.2vw,13px);padding:clamp(5px,1.6vw,7px) clamp(10px,2.8vw,14px)}
 .good .tg-off,.chips .tg-off{display:none}
+.lite #story{height:auto;padding-top:96px}
+.lite #scene,.lite .meter,.lite .cue,.lite #meter,.lite #cue{display:none}
+.lite .chapter{position:relative!important;inset:auto!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;width:auto!important;max-width:680px;margin:0 auto;padding:44px var(--pad)!important;background:none!important}
+.lite [data-reveal]{opacity:1!important;transform:none!important}
+.lite .band{background:linear-gradient(135deg,#2a1a10,#120a06);clip-path:none}
+.lite .stack-item{position:relative;height:auto;min-height:70vh}
 </style>
 </head>
 <body>
@@ -438,6 +444,19 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
   </div>
   <div class="row"><span>© <span id="year"></span> South End Coffee Roasters. Developed by <a class="dev" href="https://vantyr.sourav.com.bd" target="_blank" rel="noopener">Vantyr</a></span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></div>
 </footer>
+<script>
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.min(Array.isArray(r) ? r[0] : r || 0, w / 2, h / 2);
+    this.moveTo(x + r, y);
+    this.arcTo(x + w, y, x + w, y + h, r);
+    this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r);
+    this.arcTo(x, y, x + w, y, r);
+    this.closePath();
+  };
+}
+</script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -1036,7 +1055,14 @@ function resize() {
   measure();
 }
 canvas.addEventListener('webglcontextlost', e => e.preventDefault());
-window.addEventListener('resize', resize);
+let lastW = window.innerWidth, lastH = window.innerHeight;
+window.addEventListener('resize', () => {
+  const w = window.innerWidth, h = window.innerHeight;
+  if (w === lastW && Math.abs(h - lastH) < 140) return;
+  lastW = w;
+  lastH = h;
+  resize();
+});
 resize();
 
 
@@ -2081,6 +2107,27 @@ requestAnimationFrame(frame);
   window.addEventListener('load', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   if (window.ResizeObserver) boxes.forEach(function(b){ new ResizeObserver(later).observe(b); });
+})();
+</script>
+<script>
+(function(){
+  var root = document.documentElement, scene = document.getElementById('scene');
+  function pars(){ Array.prototype.forEach.call(document.querySelectorAll('[data-par]'), function(e){ e.style.setProperty('--p', 1); e.style.setProperty('--s', 0); }); }
+  function counts(){ Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function(e){ e.textContent = e.getAttribute('data-count'); }); }
+  function lite(){
+    if (document.hidden || root.classList.contains('lite') || scene.classList.contains('on')) return;
+    root.classList.add('lite');
+    var l = document.getElementById('loader'); if (l) l.classList.add('done');
+    pars(); counts();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-reveal]'), function(e){ e.classList.add('in'); });
+  }
+  window.addEventListener('error', function(){ setTimeout(lite, 400); });
+  window.addEventListener('unhandledrejection', function(){ setTimeout(lite, 400); });
+  window.addEventListener('load', function(){ setTimeout(lite, 9000); });
+  setInterval(function(){ if (root.classList.contains('lite') && scene.classList.contains('on')) root.classList.remove('lite'); }, 1500);
+  var burger = document.getElementById('burger'), nav = document.getElementById('nav');
+  if (burger && nav) burger.addEventListener('click', function(){ if (!root.classList.contains('lite')) return; burger.classList.toggle('open'); nav.classList.toggle('open'); });
+  window.addEventListener('scroll', function(){ if (!root.classList.contains('lite')) return; var h = document.getElementById('top'); if (h) h.classList.toggle('solid', window.scrollY > 40); }, { passive: true });
 })();
 </script>
 </body>
