@@ -321,6 +321,18 @@ html.grab,html.grab *{cursor:grabbing!important}
 .drag-hint{position:fixed;left:50%;top:76px;transform:translate(-50%,-6px);padding:8px 16px;border-radius:999px;font-size:12.5px;letter-spacing:.04em;color:#f3e7d6;background:rgba(18,10,6,.58);border:1px solid rgba(243,231,214,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;z-index:25;white-space:nowrap}
 .drag-hint.show{opacity:1;transform:translate(-50%,0)}
 .lite .drag-hint{display:none}
+.snd.on:not(.live){animation:sndp 2.4s ease-out infinite}
+@keyframes sndp{0%{box-shadow:0 0 0 0 rgba(214,161,90,.5)}100%{box-shadow:0 0 0 14px rgba(214,161,90,0)}}
+[data-reveal]{filter:blur(5px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+[data-reveal].in{filter:none}
+.roasts-head h2,.menu-head h2,.moments-head h2,.visit-top h2{padding-bottom:.18em;background:linear-gradient(90deg,#d6a95e,rgba(214,169,94,0)) 0 100%/0 2px no-repeat;transition:background-size 1.4s .35s cubic-bezier(.2,.7,.2,1)}
+.in .roasts-head h2,.roasts-head.in h2,.menu-head.in h2,.moments-head.in h2,.visit-top.in h2{background-size:min(70%,420px) 2px}
+.menu-row{transition:background .6s,border-color .6s}
+.menu-row:hover{background:linear-gradient(90deg,rgba(214,169,94,.09),rgba(214,169,94,0) 70%)}
+.band{transition:filter .6s}
+@media (hover:hover){.btn{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,background .35s}.btn:hover{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){[data-reveal]{filter:none;transition:none}.snd.on:not(.live){animation:none}}
+.lite [data-reveal]{filter:none!important}
 </style>
 </head>
 <body>
@@ -1042,7 +1054,8 @@ const camKeys = [
   { p: 0.6, pos: [0, 6.2, 9.2], look: [0, 1.4, 0] },
   { p: 0.72, pos: [0, 7.4, 7.6], look: [0, 1.2, 0.1] },
   { p: 0.86, pos: [0, 8.6, 6.2], look: [0, 1.1, 0.12] },
-  { p: 1, pos: [0, 10.6, 4.6], look: [0, 1.05, 0.15] }
+  { p: 0.95, pos: [0, 10.2, 4.9], look: [0, 1.05, 0.15] },
+  { p: 1, pos: [0, 7.1, 2.4], look: [0, 1.5, 0.05] }
 ];
 const camPos = new V3(), camLook = new V3();
 function camAt(p) {
@@ -1944,7 +1957,7 @@ const Snd = (() => {
     btn.setAttribute('aria-pressed', String(enabled));
     btn.setAttribute('aria-label', enabled ? 'Mute sound' : 'Unmute sound');
     btn.title = enabled ? 'Mute sound' : 'Unmute sound';
-    hint.classList.toggle('show', enabled && !unlocked);
+    hint.classList.remove('show');
   };
   const src = () => {
     const n = ctx.createBufferSource();
