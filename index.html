@@ -280,6 +280,16 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
 .snd.live .w2{animation:wv 1.4s ease-in-out .3s infinite}
 @keyframes wv{0%,100%{opacity:.3}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.snd.live .w1,.snd.live .w2{animation:none}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,4vw,48px);margin-top:clamp(24px,5vw,40px)}
+.stats>div{min-width:0}
+.stats b{display:block;font-size:clamp(34px,min(11vw,6vw + 14px),84px)}
+.stats b[data-count="100"]::after{content:"%";font-size:.5em;margin-left:.08em}
+.stats span{display:block;margin-top:8px;font-size:clamp(9.5px,2.7vw,12px);letter-spacing:.14em;line-height:1.45;text-transform:uppercase;color:var(--muted)}
+.good,.chips{position:relative;flex-wrap:nowrap;overflow:hidden;gap:clamp(6px,2vw,10px)}
+.good span,.chips em{flex:0 0 auto;white-space:nowrap}
+.good span{font-size:clamp(10px,2.9vw,12px);padding:clamp(5px,1.6vw,7px) clamp(10px,2.8vw,14px);letter-spacing:.1em}
+.chips em{font-size:clamp(11.5px,3.2vw,13px);padding:clamp(5px,1.6vw,7px) clamp(10px,2.8vw,14px)}
+.good .tg-off,.chips .tg-off{display:none}
 </style>
 </head>
 <body>
@@ -388,7 +398,7 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
         <h2>We roast what we serve.</h2>
         <p>Roasting happens on site, so the bag on your shelf and the cup on your table come from the same place. We work directly with growers and pay for quality, not just volume.</p>
         <p>Training, equipment and support for cafés that want to do it properly are part of the story too.</p>
-        <div class="stats"><div><b data-count="12">0</b><span>Origins</span></div><div><b data-count="48">0</b><span>Hours to ship</span></div><div><b data-count="100">0</b><span>% small batch</span></div></div>
+        <div class="stats"><div><b data-count="12">0</b><span>Origins</span></div><div><b data-count="48">0</b><span>Hrs to ship</span></div><div><b data-count="100">0</b><span>Small batch</span></div></div>
       </div>
       <div class="visual wide" data-reveal style="--d:.12s"><canvas data-scene="roast"></canvas></div>
     </div>
@@ -1025,6 +1035,7 @@ function resize() {
   camera.updateProjectionMatrix();
   measure();
 }
+canvas.addEventListener('webglcontextlost', e => e.preventDefault());
 window.addEventListener('resize', resize);
 resize();
 
@@ -2007,7 +2018,7 @@ let last = performance.now();
 let time = 0;
 let firstFrame = true;
 let fpsAcc = 0, fpsN = 0;
-function frame(now) {
+function frameBody(now) {
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
   last = now;
   time += dt;
@@ -2020,7 +2031,7 @@ function frame(now) {
   sceneEls.forEach(st => {
     if (!st.visible || st.host.dataset.cov === '1') return;
     st.ctx.clearRect(0, 0, st.w, st.h);
-    st.def.draw(st.ctx, st.w, st.h, time * st.boost, dt * st.boost, st.s);
+    try { st.def.draw(st.ctx, st.w, st.h, time * st.boost, dt * st.boost, st.s); } catch (e) {}
   });
   fpsAcc += dt;
   fpsN++;
@@ -2040,9 +2051,37 @@ function frame(now) {
     loaderBar.style.width = '100%';
     setTimeout(() => loader.classList.add('done'), 500);
   }
+}
+function frame(now) {
+  try { frameBody(now); } catch (e) {}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+</script>
+<script>
+(function(){
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.good,.chips'));
+  function fit(){
+    boxes.forEach(function(b){
+      var kids = Array.prototype.slice.call(b.children);
+      kids.forEach(function(k){ k.classList.remove('tg-off'); });
+      var cw = b.clientWidth, gap = parseFloat(getComputedStyle(b).columnGap) || 8, used = 0, cut = false;
+      kids.forEach(function(k, i){
+        var w = k.getBoundingClientRect().width;
+        if (cut || (i > 0 && used + w > cw)) { cut = true; k.classList.add('tg-off'); }
+        else used += w + gap;
+      });
+    });
+  }
+  var t;
+  function later(){ clearTimeout(t); t = setTimeout(fit, 80); }
+  fit();
+  window.addEventListener('resize', later);
+  window.addEventListener('orientationchange', later);
+  window.addEventListener('load', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if (window.ResizeObserver) boxes.forEach(function(b){ new ResizeObserver(later).observe(b); });
+})();
 </script>
 </body>
 </html>
