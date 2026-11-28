@@ -1003,39 +1003,105 @@ const sGeo = new THREE.TubeGeometry(spoonCurve, sSeg, 0.04, sRad, false);
 }
 spoon.add(new THREE.Mesh(sGeo, spoonMat));
 
-const skin = new THREE.MeshStandardMaterial({ color: 0xdca983, roughness: 0.55 });
-const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x2b221d, roughness: 0.85 });
-function bone(a, b, r, mat) {
-  const dir = new V3().subVectors(b, a);
-  const len = dir.length();
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r, len, 10), mat);
-  m.position.copy(a).addScaledVector(dir, 0.5);
-  m.quaternion.setFromUnitVectors(new V3(0, 1, 0), dir.normalize());
-  const j = new THREE.Mesh(new THREE.SphereGeometry(r * 0.88, 10, 8), mat);
-  j.position.copy(b);
-  const g = new THREE.Group();
-  g.add(m, j);
+const skin = new THREE.MeshPhysicalMaterial({ color: 0xe2b08a, roughness: 0.52, metalness: 0, sheen: 0.6, sheenColor: new THREE.Color(0xffc9a8), sheenRoughness: 0.5, clearcoat: 0.12, clearcoatRoughness: 0.6 });
+const skinDeep = new THREE.MeshStandardMaterial({ color: 0xd49c79, roughness: 0.75 });
+const nailMat = new THREE.MeshPhysicalMaterial({ color: 0xf2d3c4, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+const cuffMat = new THREE.MeshStandardMaterial({ color: 0xece6dc, roughness: 0.9 });
+const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x2b221d, roughness: 0.88 });
+function taper(curve, prof, seg, rad) {
+  const g = new THREE.TubeGeometry(curve, seg, 1, rad, false);
+  const p = g.attributes.position;
+  const v = new V3();
+  for (let i = 0; i <= seg; i++) {
+    const c = curve.getPointAt(i / seg);
+    const k = prof(i / seg);
+    for (let j = 0; j <= rad; j++) {
+      const idx = i * (rad + 1) + j;
+      v.fromBufferAttribute(p, idx).sub(c);
+      p.setXYZ(idx, c.x + v.x * k, c.y + v.y * k, c.z + v.z * k);
+    }
+  }
+  g.computeVertexNormals();
   return g;
 }
 const hand = new THREE.Group();
-const palm = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), skin);
-palm.scale.set(0.42, 0.3, 0.18);
-palm.position.set(0.05, 0.12, 0.22);
-hand.add(palm);
-[-0.17, -0.04, 0.09, 0.22].forEach((x, i) => {
-  const r = i === 3 ? 0.052 : 0.06;
-  const pts = [new V3(x, 0.24, 0.2), new V3(x, 0.3, 0.02), new V3(x, 0.15, -0.16), new V3(x, -0.03, -0.12)];
-  for (let s = 0; s < 3; s++) hand.add(bone(pts[s], pts[s + 1], r, skin));
+function addTube(pts, r0, r1, mat, belly) {
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5);
+  const prof = u => (r0 + (r1 - r0) * u) * (1 + (belly || 0) * Math.sin(Math.PI * u));
+  const m = new THREE.Mesh(taper(curve, prof, 36, 18), mat);
+  hand.add(m);
+  const a = new THREE.Mesh(new THREE.SphereGeometry(r0, 18, 14), mat);
+  a.position.copy(pts[0]);
+  const b = new THREE.Mesh(new THREE.SphereGeometry(r1, 18, 14), mat);
+  b.position.copy(pts[pts.length - 1]);
+  hand.add(a, b);
+  return curve;
+}
+function crease(c, u, r) {
+  const p = c.getPointAt(u);
+  const t = c.getTangentAt(u);
+  const m = new THREE.Mesh(new THREE.TorusGeometry(r * 0.985, 0.0045, 6, 24), skinDeep);
+  m.position.copy(p);
+  m.quaternion.setFromUnitVectors(new V3(0, 0, 1), t);
+  hand.add(m);
+}
+const palmShape = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 22), skin);
+palmShape.scale.set(0.42, 0.15, 0.17);
+palmShape.position.set(0.0, 0.14, 0.27);
+palmShape.rotation.z = 0.06;
+hand.add(palmShape);
+const heel = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), skin);
+heel.scale.set(0.2, 0.13, 0.15);
+heel.position.set(0.4, 0.13, 0.27);
+hand.add(heel);
+const fingers = [
+  { x: 0.2, r: 0.088, len: 1.0, tilt: 0.0 },
+  { x: 0.06, r: 0.094, len: 1.08, tilt: 0.01 },
+  { x: -0.08, r: 0.09, len: 1.0, tilt: 0.02 },
+  { x: -0.2, r: 0.078, len: 0.86, tilt: 0.035 }
+];
+fingers.forEach((f, i) => {
+  const L = f.len;
+  const pts = [
+    new V3(f.x, 0.22, 0.26),
+    new V3(f.x - f.tilt * 0.4, 0.32, 0.2),
+    new V3(f.x - f.tilt, 0.34, 0.02),
+    new V3(f.x - f.tilt * 1.4, 0.2 * L + 0.02, -0.15 * L - 0.04),
+    new V3(f.x - f.tilt * 1.6, 0.03, -0.2 * L - 0.05),
+    new V3(f.x - f.tilt * 1.7, -0.06, -0.12 * L - 0.05)
+  ];
+  const c = addTube(pts, f.r, f.r * 0.7, skin, 0.04);
+  [0.34, 0.62].forEach(u => crease(c, u, f.r * (1.02 - u * 0.2)));
+  const k = new THREE.Mesh(new THREE.SphereGeometry(f.r * 1.12, 18, 14), skin);
+  k.position.copy(pts[1]);
+  hand.add(k);
+  const tip = pts[pts.length - 1];
+  const nail = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), nailMat);
+  nail.scale.set(f.r * 0.62, f.r * 0.22, f.r * 0.8);
+  nail.position.set(tip.x, tip.y + f.r * 0.52, tip.z - f.r * 0.12);
+  nail.rotation.x = -0.5;
+  hand.add(nail);
 });
-const thumbPts = [new V3(0.3, 0.1, 0.2), new V3(0.2, -0.12, 0.14), new V3(0.05, -0.14, 0.02)];
-for (let s = 0; s < 2; s++) hand.add(bone(thumbPts[s], thumbPts[s + 1], 0.07, skin));
-const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.2, 0.5, 16), skin);
-wrist.rotation.z = Math.PI / 2;
-wrist.position.set(0.5, 0.1, 0.2);
-hand.add(wrist);
-const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 3, 20), sleeveMat);
+const thumb = [new V3(0.4, 0.06, 0.34), new V3(0.32, -0.02, 0.38), new V3(0.17, -0.05, 0.33), new V3(0.05, -0.03, 0.22)];
+const tc = addTube(thumb, 0.082, 0.062, skin, 0.05);
+const tn = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), nailMat);
+tn.scale.set(0.05, 0.018, 0.06);
+tn.position.set(0.05, -0.03 + 0.046, 0.22);
+tn.rotation.z = 0.2;
+hand.add(tn);
+const wristC = new THREE.Mesh(taper(new THREE.CatmullRomCurve3([new V3(0.4, 0.13, 0.27), new V3(0.75, 0.14, 0.27), new V3(1.1, 0.15, 0.27)]), u => 0.2 - 0.04 * u, 16, 28), skin);
+hand.add(wristC);
+const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.34, 28, 1, true), cuffMat);
+cuff.rotation.z = Math.PI / 2;
+cuff.position.set(1.02, 0.14, 0.27);
+hand.add(cuff);
+const cuffEdge = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.016, 8, 28), cuffMat);
+cuffEdge.rotation.y = Math.PI / 2;
+cuffEdge.position.set(0.85, 0.14, 0.27);
+hand.add(cuffEdge);
+const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 3, 24), sleeveMat);
 sleeve.rotation.z = Math.PI / 2;
-sleeve.position.set(2.2, 0.1, 0.2);
+sleeve.position.set(2.5, 0.14, 0.27);
 hand.add(sleeve);
 const gripAt = spoonCurve.getPointAt(0.84);
 const gripDir = spoonCurve.getTangentAt(0.84);
@@ -2121,6 +2187,7 @@ const Snd = (() => {
     ctx.resume().then(() => { if (ctx.state === 'running') { unlocked = true; master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.05); } paint(); }).catch(() => {});
   }
   function toggle() {
+    if (enabled && (!unlocked || (ctx && ctx.state !== 'running'))) { unlocked = false; unlock(); return; }
     enabled = !enabled;
     try { localStorage.setItem('se-sound', enabled ? 'on' : 'off'); } catch (e) {}
     if (!enabled) {
