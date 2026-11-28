@@ -297,6 +297,17 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
 .lite [data-reveal]{opacity:1!important;transform:none!important}
 .lite .band{background:linear-gradient(135deg,#2a1a10,#120a06);clip-path:none}
 .lite .stack-item{position:relative;height:auto;min-height:70vh}
+.news-msg{margin:16px 0 0;max-width:46ch;padding:0 2px;font-size:14.5px;line-height:1.55;color:var(--cream);opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s;min-height:0;height:0;overflow:hidden}
+.news-msg.show{opacity:1;transform:none;height:auto;padding:14px 18px;border:1px solid rgba(214,170,106,.35);border-radius:14px;background:rgba(214,170,106,.08)}
+.news-msg b{display:block;margin-bottom:2px;font-family:Fraunces,serif;font-weight:500;font-size:17px;color:#e8c68f}
+.news.done input{opacity:.6}
+#foot .cta-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:22px auto 6px;max-width:560px}
+#foot .cta-meta span{padding:7px 14px;border:1px solid rgba(243,231,214,.22);border-radius:999px;font-size:12.5px;letter-spacing:.04em;color:rgba(243,231,214,.82);background:rgba(18,10,6,.35);backdrop-filter:blur(6px)}
+#foot .cta-btn{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:15px 30px;font-weight:600;box-shadow:0 10px 30px -10px rgba(214,170,106,.6);transition:transform .3s,box-shadow .3s}
+#foot .cta-btn svg{transition:transform .3s}
+#foot .cta-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px -10px rgba(214,170,106,.75)}
+#foot .cta-btn:hover svg{transform:translateX(4px)}
+#foot .cols a[role=button]{cursor:default}
 </style>
 </head>
 <body>
@@ -427,21 +438,22 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
     </div>
     <div data-reveal style="margin-top:clamp(50px,8vw,90px)">
       <h2 style="font-size:clamp(30px,4.4vw,56px);max-width:16ch">New roasts, in your inbox.</h2>
-      <form class="news" onsubmit="event.preventDefault();this.querySelector('button').textContent='Thank you'">
+      <form class="news" onsubmit="event.preventDefault();var m=this.parentNode.querySelector('.news-msg');var e=this.querySelector('input');m.innerHTML='<b>You’re on the list.</b> Your first pour is on its way — fresh roast notes, brew tips and bakery drops, straight to your inbox.';m.classList.add('show');e.value='';this.classList.add('done');this.querySelector('button').textContent='Subscribed ✓'">
         <input type="email" placeholder="Your email" required aria-label="Email">
         <button class="btn primary" type="submit">Subscribe</button>
       </form>
+      <p class="news-msg" role="status" aria-live="polite"></p>
     </div>
   </section>
 </main>
 <footer id="foot">
   <canvas data-scene="footer"></canvas>
-  <div class="cta" data-reveal><span class="eyebrow">See you soon</span><h2>Your table is waiting.</h2><p>Come for the coffee, stay for the company.</p><a class="btn primary" href="#visit">Find a café</a></div>
+  <div class="cta" data-reveal><span class="eyebrow">See you soon</span><h2>Your table is waiting.</h2><p>Come for the coffee, stay for the company.</p><div class="cta-meta"><span>Gulshan 2, Dhaka</span><span>Daily · 8 AM – 11 PM</span><span>Walk-ins welcome</span></div><a class="btn primary cta-btn" href="#visit">Find a café <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   <div class="mark" data-reveal>South End<small>Coffee Roasters</small></div>
   <div class="cols" data-reveal>
     <div><h4>Explore</h4><a href="#beans">Beans</a><a href="#bakery">Bakery</a><a href="#moments">Moments</a><a href="#craft">Craft</a></div>
     <div><h4>Hours</h4><span>Daily · 8 AM – 11 PM</span><span>Roastery tours daily · 11 AM &amp; 4 PM</span></div>
-    <div><h4>Follow</h4><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></div>
+    <div><h4>Follow</h4><a href="#" role="button" onclick="return false">Instagram</a><a href="#" role="button" onclick="return false">Facebook</a><a href="#" role="button" onclick="return false">LinkedIn</a></div>
   </div>
   <div class="row"><span>© <span id="year"></span> South End Coffee Roasters. Developed by <a class="dev" href="https://vantyr.sourav.com.bd" target="_blank" rel="noopener">Vantyr</a></span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></div>
 </footer>
