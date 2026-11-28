@@ -269,6 +269,17 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
 @media (prefers-reduced-motion:reduce){.snd.live .eq i,.snd-hint.show{animation:none}}
 @media (max-height:640px){.stack-item .lvl{display:none}.stack-item .chips em{font-size:12px;padding:5px 11px}.stack-item .inner{padding-top:64px}.statement .line{font-size:clamp(34px,min(8.2vw,15vh),132px)}}
 @media (max-height:520px){.stack-item p{display:none}.stack-item .chips{display:none}}
+.dev{text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s}
+.dev:hover{border-bottom-color:var(--gold)}
+.snd{padding:0;width:38px;justify-content:center;gap:0}
+.snd em{display:none}
+.snd .x{display:none}
+.snd:not(.on) .x{display:block}
+.snd:not(.on) .w1,.snd:not(.on) .w2{display:none}
+.snd.live .w1{animation:wv 1.4s ease-in-out infinite}
+.snd.live .w2{animation:wv 1.4s ease-in-out .3s infinite}
+@keyframes wv{0%,100%{opacity:.3}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.snd.live .w1,.snd.live .w2{animation:none}}
 </style>
 </head>
 <body>
@@ -285,7 +296,7 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
     <a href="#craft">Craft</a>
     <a href="#visit">Visit</a>
   </nav>
-  <button class="snd on" id="snd" type="button" aria-label="Toggle sound" aria-pressed="true"><span class="eq"><i></i><i></i><i></i><i></i></span><em>Tap for sound</em></button>
+  <button class="snd on" id="snd" type="button" aria-label="Mute sound" aria-pressed="true" title="Mute / unmute"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" stroke="none"/><path class="w1" d="M15.5 9a4 4 0 0 1 0 6"/><path class="w2" d="M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><em>Sound</em></button>
   <button class="burger" id="burger" aria-label="Menu"><i></i></button>
 </header>
 
@@ -415,7 +426,7 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
     <div><h4>Hours</h4><span>Daily · 7:00 – 22:00</span><span>Roastery tours on weekends</span></div>
     <div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Facebook</a><a href="#">WhatsApp</a></div>
   </div>
-  <div class="row"><span>© <span id="year"></span> South End Coffee Roasters. Developed by <b class="dev">Vantyr</b></span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></div>
+  <div class="row"><span>© <span id="year"></span> South End Coffee Roasters. Developed by <a class="dev" href="https://vantyr.sourav.com.bd" target="_blank" rel="noopener">Vantyr</a></span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></div>
 </footer>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -1814,7 +1825,8 @@ const Snd = (() => {
     btn.classList.toggle('on', enabled);
     btn.classList.toggle('live', enabled && unlocked);
     btn.setAttribute('aria-pressed', String(enabled));
-    label.textContent = !enabled ? 'Sound off' : unlocked ? 'Sound on' : 'Tap for sound';
+    btn.setAttribute('aria-label', enabled ? 'Mute sound' : 'Unmute sound');
+    btn.title = enabled ? 'Mute sound' : 'Unmute sound';
     hint.classList.toggle('show', enabled && !unlocked);
   };
   const src = () => {
@@ -1931,13 +1943,19 @@ const Snd = (() => {
       if (ctx) { ctx.resume(); master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.05); unlocked = true; paint(); } else unlock();
     }
   }
-  btn.addEventListener('click', () => { if (!unlocked && enabled) { unlock(); paint(); } else toggle(); });
+  btn.addEventListener('click', toggle);
   ['pointerup', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, e => { if (!unlocked && enabled && !(e.target.closest && e.target.closest('#snd'))) unlock(); }, { passive: true }));
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
     if (document.hidden) ctx.suspend(); else if (enabled && unlocked) ctx.resume();
   });
   paint();
+  if (enabled && AC) {
+    try {
+      build();
+      ctx.resume().then(() => { if (ctx.state === 'running') { unlocked = true; paint(); } }).catch(() => {});
+    } catch (e) {}
+  }
   function tick(p, dt, t, introT) {
     if (!ctx || !enabled || ctx.state !== 'running') { prev = p; return; }
     const v = Math.abs(p - prev) / Math.max(dt, 0.001);
