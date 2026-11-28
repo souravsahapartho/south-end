@@ -7,7 +7,10 @@
 <meta name="description" content="Small-batch roasted coffee, single-origin beans and fresh bakes. Scroll to watch a cappuccino being made, bean to latte art.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@300;400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@300;400;500;600&display=swap"></noscript>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
 <style>
 :root{
   --bg:#120a06;
@@ -30,6 +33,8 @@ canvas{display:block}
 #progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-2));z-index:60}
 .loader{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .8s ease,visibility .8s}
 .loader.done{opacity:0;visibility:hidden}
+#scene{opacity:0;transition:opacity 1.2s ease}
+#scene.on{opacity:1}
 .loader-inner{text-align:center}
 .loader-mark{font-family:Fraunces,serif;font-size:clamp(28px,6vw,44px);letter-spacing:.02em}
 .loader-bar{width:min(220px,50vw);height:2px;background:var(--line);margin:22px auto 0;overflow:hidden;border-radius:2px}
@@ -153,6 +158,7 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
 <body>
 <div id="progress"></div>
 <div class="loader" id="loader"><div class="loader-inner"><div class="loader-mark">South End</div><div class="loader-bar"><i id="loaderBar"></i></div></div></div>
+<script>(function(){var l=document.getElementById("loader");var d=function(){l.classList.add("done")};if(document.readyState==="complete"){setTimeout(d,300)}else{addEventListener("load",function(){setTimeout(d,300)})}setTimeout(d,2200)})()</script>
 
 <header id="top">
   <a class="brand" href="#">South End<span>.</span></a>
@@ -197,7 +203,7 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
   <div class="chapter">
     <span class="kicker">05 — Finish</span>
     <h2>A little art on top.</h2>
-    <p>Poured leaf by leaf into a rosetta. Now it's ready for you.</p>
+    <p>Poured slowly into a heart. Now it's ready for you.</p>
     <div class="hero-cta"><a class="btn primary" href="#beans">Taste it yourself</a></div>
   </div>
   <div class="meter" id="meter"><b></b><b></b><b></b><b></b><b></b><b></b></div>
@@ -277,7 +283,7 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
 </footer>
 
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -331,7 +337,8 @@ loaderBar.style.width = '35%';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+let pr = Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.5 : 2);
+renderer.setPixelRatio(pr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
 
@@ -375,24 +382,54 @@ shadow.rotation.x = -Math.PI / 2;
 shadow.position.y = -0.02;
 rig.add(shadow);
 
+const smoothProfile = pts => new THREE.SplineCurve(pts.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(200).map(v => [Math.max(v.x, 0.001), v.y]);
 const saucer = new THREE.Group();
-saucer.add(new THREE.Mesh(lathe([[0.001, 0], [1.5, 0], [2.0, 0.04], [2.38, 0.2], [2.33, 0.22], [1.95, 0.11], [1.5, 0.09], [0.001, 0.09]]), ceramic));
-const saucerRing = new THREE.Mesh(new THREE.TorusGeometry(2.355, 0.014, 10, 128), gold);
+saucer.add(new THREE.Mesh(lathe(smoothProfile([[0.001, 0], [1.2, 0], [1.7, 0.01], [2.1, 0.07], [2.42, 0.22], [2.5, 0.29], [2.47, 0.315], [2.42, 0.3], [2.3, 0.23], [1.95, 0.135], [1.55, 0.105], [1.0, 0.095], [0.001, 0.09]]), 128), ceramic));
+const saucerRing = new THREE.Mesh(new THREE.TorusGeometry(2.465, 0.014, 10, 128), gold);
 saucerRing.rotation.x = Math.PI / 2;
-saucerRing.position.y = 0.215;
+saucerRing.position.y = 0.31;
 saucer.add(saucerRing);
+const saucerInner = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.008, 8, 128), gold);
+saucerInner.rotation.x = Math.PI / 2;
+saucerInner.position.y = 0.125;
+saucer.add(saucerInner);
 rig.add(saucer);
 
 const cup = new THREE.Group();
 cup.position.y = 0.08;
 rig.add(cup);
-cup.add(new THREE.Mesh(lathe([[0.001, 0], [0.5, 0], [0.62, 0.03], [0.85, 0.22], [1.15, 0.65], [1.35, 1.15], [1.42, 1.5], [1.395, 1.54], [1.34, 1.5], [1.26, 1.15], [1.05, 0.7], [0.75, 0.35], [0.5, 0.2], [0.001, 0.16]], 128), ceramic));
-const rimRing = new THREE.Mesh(new THREE.TorusGeometry(1.395, 0.02, 12, 128), gold);
+cup.add(new THREE.Mesh(lathe(smoothProfile([[0.001, 0.03], [0.44, 0.03], [0.5, 0], [0.6, 0], [0.66, 0.06], [0.82, 0.2], [1.05, 0.5], [1.27, 0.95], [1.38, 1.3], [1.43, 1.5], [1.42, 1.555], [1.38, 1.57], [1.345, 1.545], [1.33, 1.5], [1.26, 1.15], [1.05, 0.7], [0.75, 0.35], [0.5, 0.2], [0.001, 0.16]]), 128), ceramic));
+const rimRing = new THREE.Mesh(new THREE.TorusGeometry(1.385, 0.011, 10, 128), gold);
 rimRing.rotation.x = Math.PI / 2;
-rimRing.position.y = 1.545;
+rimRing.position.y = 1.563;
 cup.add(rimRing);
-const handleCurve = new THREE.CatmullRomCurve3([new V3(1.34, 1.28, 0), new V3(1.78, 1.3, 0), new V3(2.05, 0.98, 0), new V3(1.98, 0.62, 0), new V3(1.62, 0.45, 0), new V3(1.12, 0.6, 0)]);
-cup.add(new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 64, 0.07, 14, false), ceramic));
+const bandTop = new THREE.Mesh(new THREE.TorusGeometry(1.408, 0.008, 8, 128), gold);
+bandTop.rotation.x = Math.PI / 2;
+bandTop.position.y = 1.38;
+cup.add(bandTop);
+const bandFoot = new THREE.Mesh(new THREE.TorusGeometry(0.665, 0.008, 8, 96), gold);
+bandFoot.rotation.x = Math.PI / 2;
+bandFoot.position.y = 0.07;
+cup.add(bandFoot);
+const handleCurve = new THREE.CatmullRomCurve3([new V3(1.35, 1.34, 0), new V3(1.7, 1.42, 0), new V3(2.0, 1.2, 0), new V3(2.14, 0.86, 0), new V3(1.98, 0.56, 0), new V3(1.5, 0.44, 0), new V3(1.08, 0.56, 0)]);
+const hSeg = 72, hRad = 20;
+const hGeo = new THREE.TubeGeometry(handleCurve, hSeg, 0.075, hRad, false);
+{
+  const hp = hGeo.attributes.position;
+  const v = new V3();
+  for (let i = 0; i <= hSeg; i++) {
+    const u = i / hSeg;
+    const c = handleCurve.getPointAt(u);
+    const f = 1.25 - 0.45 * Math.sin(Math.PI * u);
+    for (let j = 0; j <= hRad; j++) {
+      const idx = i * (hRad + 1) + j;
+      v.fromBufferAttribute(hp, idx).sub(c);
+      hp.setXYZ(idx, c.x + v.x * f, c.y + v.y * f, c.z + v.z * f * 1.35);
+    }
+  }
+  hGeo.computeVertexNormals();
+}
+cup.add(new THREE.Mesh(hGeo, ceramic));
 
 const innerY = [0.16, 0.2, 0.35, 0.7, 1.15, 1.5];
 const innerRad = [0.001, 0.5, 0.75, 1.05, 1.26, 1.33];
@@ -409,7 +446,7 @@ surfCanvas.width = surfCanvas.height = S;
 const sg = surfCanvas.getContext('2d');
 const surfTex = new THREE.CanvasTexture(surfCanvas);
 surfTex.colorSpace = THREE.SRGBColorSpace;
-surfTex.anisotropy = 4;
+surfTex.anisotropy = 2;
 const cap = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshStandardMaterial({ map: surfTex, roughness: 0.3, metalness: 0 }));
 cap.rotation.x = -Math.PI / 2;
 cup.add(cap);
@@ -476,36 +513,41 @@ function drawSurface(milk, stirAmt, stirAng, mixed, art) {
   }
 
   if (art > 0) {
-    const N = 9;
-    const W = c * 0.6;
-    g.shadowColor = 'rgba(255,246,232,.7)';
-    g.shadowBlur = 5;
-    for (let i = 0; i < N; i++) {
-      const a = clamp(art * (N + 1.5) - i);
+    const k = c * 0.056;
+    const layers = [1, 0.76, 0.54, 0.34, 0.17];
+    const cols = ['#fbf3e6', '#a87a4c', '#fbf3e6', '#a87a4c', '#fdf8ee'];
+    g.shadowColor = 'rgba(255,246,232,.55)';
+    g.shadowBlur = 7;
+    for (let i = 0; i < layers.length; i++) {
+      const a = ease(clamp(art * (layers.length + 0.8) - i));
       if (a <= 0) continue;
-      const yy = lerp(c * 1.5, c * 0.55, i / (N - 1));
-      const ww = W * (1 - 0.5 * (i / (N - 1))) * ease(a);
-      const hh = c * 0.105;
-      g.fillStyle = '#fbf3e6';
+      const sc = k * layers[i] * (0.35 + 0.65 * a);
+      g.globalAlpha = Math.min(1, a * 1.6);
+      g.fillStyle = cols[i];
       g.beginPath();
-      g.ellipse(c, yy, ww, hh, 0, 0, Math.PI * 2);
+      for (let s = 0; s <= 72; s++) {
+        const th = (s / 72) * Math.PI * 2;
+        const hx = 16 * Math.sin(th) ** 3;
+        const hy = 13 * Math.cos(th) - 5 * Math.cos(2 * th) - 2 * Math.cos(3 * th) - Math.cos(4 * th);
+        const x = c + hx * sc, y = c * 1.02 - (hy + 2.5) * sc;
+        if (s === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.closePath();
       g.fill();
     }
-    const tip = clamp(art * (N + 1.5) - N);
-    if (tip > 0) {
-      g.beginPath();
-      g.ellipse(c, c * 0.42, c * 0.13 * ease(tip), c * 0.17 * ease(tip), 0, 0, Math.PI * 2);
-      g.fill();
-    }
+    g.globalAlpha = 1;
     g.shadowBlur = 0;
-    const len = clamp(art * 1.6);
-    g.strokeStyle = '#b98a58';
-    g.lineWidth = 3.2;
-    g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(c, c * 1.7);
-    g.lineTo(c, lerp(c * 1.7, c * 0.34, ease(len)));
-    g.stroke();
+    const len = ease(clamp((art - 0.55) / 0.4));
+    if (len > 0) {
+      const y0 = c * 1.02 - 9 * k, y1 = c * 1.02 + 15 * k;
+      g.strokeStyle = 'rgba(120,76,40,.85)';
+      g.lineWidth = k * 0.5;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(c, y0);
+      g.lineTo(c, lerp(y0, y1, len));
+      g.stroke();
+    }
   }
   g.restore();
   surfTex.needsUpdate = true;
@@ -519,7 +561,7 @@ funnelRim.position.y = 1.0;
 funnel.add(funnelRim);
 rig.add(funnel);
 
-const beanGeo = new THREE.SphereGeometry(0.24, 28, 20);
+const beanGeo = new THREE.SphereGeometry(0.24, 20, 14);
 beanGeo.scale(1, 0.72, 0.62);
 {
   const pos = beanGeo.attributes.position;
@@ -592,13 +634,78 @@ pitcher.add(pitcherBody);
 rig.add(pitcher);
 
 const spoon = new THREE.Group();
-const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.3, 28, 18), gold);
-bowl.scale.set(1, 0.34, 0.68);
+const spoonMat = new THREE.MeshStandardMaterial({ color: 0xe2b866, metalness: 1, roughness: 0.18, side: THREE.DoubleSide });
+const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.36, 36, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), spoonMat);
+bowl.scale.set(1.2, 0.42, 0.8);
 spoon.add(bowl);
-const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 2.5, 12), gold);
-shaft.position.set(0.62, 1.1, 0);
-shaft.rotation.z = -0.5;
-spoon.add(shaft);
+const bowlRim = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.012, 8, 40), spoonMat);
+bowlRim.scale.set(1.2, 0.8, 1);
+bowlRim.rotation.x = Math.PI / 2;
+spoon.add(bowlRim);
+const spoonCurve = new THREE.CatmullRomCurve3([new V3(0.38, 0, 0), new V3(0.75, 0.12, 0), new V3(1.2, 0.5, 0), new V3(1.75, 1.1, 0), new V3(2.3, 1.75, 0)]);
+const sSeg = 48, sRad = 12;
+const sGeo = new THREE.TubeGeometry(spoonCurve, sSeg, 0.04, sRad, false);
+{
+  const sp = sGeo.attributes.position;
+  const v = new V3();
+  for (let i = 0; i <= sSeg; i++) {
+    const u = i / sSeg;
+    const c = spoonCurve.getPointAt(u);
+    const f = 0.8 + 0.9 * u * u;
+    const fz = f * (1 - 0.55 * u);
+    for (let j = 0; j <= sRad; j++) {
+      const idx = i * (sRad + 1) + j;
+      v.fromBufferAttribute(sp, idx).sub(c);
+      sp.setXYZ(idx, c.x + v.x * f, c.y + v.y * f, c.z + v.z * fz);
+    }
+  }
+  sGeo.computeVertexNormals();
+}
+spoon.add(new THREE.Mesh(sGeo, spoonMat));
+const endCap = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), spoonMat);
+endCap.scale.set(1.3, 1, 0.4);
+endCap.position.copy(spoonCurve.getPointAt(1));
+spoon.add(endCap);
+
+const skin = new THREE.MeshStandardMaterial({ color: 0xdca983, roughness: 0.55 });
+const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x2b221d, roughness: 0.85 });
+function bone(a, b, r, mat) {
+  const dir = new V3().subVectors(b, a);
+  const len = dir.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r, len, 10), mat);
+  m.position.copy(a).addScaledVector(dir, 0.5);
+  m.quaternion.setFromUnitVectors(new V3(0, 1, 0), dir.normalize());
+  const j = new THREE.Mesh(new THREE.SphereGeometry(r * 0.88, 10, 8), mat);
+  j.position.copy(b);
+  const g = new THREE.Group();
+  g.add(m, j);
+  return g;
+}
+const hand = new THREE.Group();
+const palm = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), skin);
+palm.scale.set(0.42, 0.3, 0.18);
+palm.position.set(0.05, 0.12, 0.22);
+hand.add(palm);
+[-0.17, -0.04, 0.09, 0.22].forEach((x, i) => {
+  const r = i === 3 ? 0.052 : 0.06;
+  const pts = [new V3(x, 0.24, 0.2), new V3(x, 0.3, 0.02), new V3(x, 0.15, -0.16), new V3(x, -0.03, -0.12)];
+  for (let s = 0; s < 3; s++) hand.add(bone(pts[s], pts[s + 1], r, skin));
+});
+const thumbPts = [new V3(0.3, 0.1, 0.2), new V3(0.2, -0.12, 0.14), new V3(0.05, -0.14, 0.02)];
+for (let s = 0; s < 2; s++) hand.add(bone(thumbPts[s], thumbPts[s + 1], 0.07, skin));
+const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.2, 0.5, 16), skin);
+wrist.rotation.z = Math.PI / 2;
+wrist.position.set(0.5, 0.1, 0.2);
+hand.add(wrist);
+const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 3, 20), sleeveMat);
+sleeve.rotation.z = Math.PI / 2;
+sleeve.position.set(2.2, 0.1, 0.2);
+hand.add(sleeve);
+const gripAt = spoonCurve.getPointAt(0.84);
+const gripDir = spoonCurve.getTangentAt(0.84);
+hand.position.copy(gripAt);
+hand.rotation.z = Math.atan2(gripDir.y, gripDir.x);
+spoon.add(hand);
 rig.add(spoon);
 
 function glowTexture() {
@@ -629,7 +736,7 @@ const camKeys = [
   { p: 0.5, pos: [0, 5.4, 11.2], look: [0, 1.9, 0] },
   { p: 0.64, pos: [0, 6.8, 8.8], look: [0, 1.2, 0] },
   { p: 0.8, pos: [0, 8.2, 6], look: [0, 1.0, 0.1] },
-  { p: 1, pos: [0, 9.4, 3.6], look: [0, 1.05, 0.15] }
+  { p: 1, pos: [0, 10.8, 4.4], look: [0, 1.05, 0.15] }
 ];
 const camPos = new V3(), camLook = new V3();
 function camAt(p, small) {
@@ -739,18 +846,27 @@ function update(p, t) {
   const espVis = seg(p, 0.32, 0.335) * (1 - seg(p, 0.44, 0.455));
   setStream(espressoStream, 0, 2.5, surfY, espVis, 0.05, t);
 
-  const pitIn = ease(seg(p, 0.45, 0.48)) * (1 - ease(seg(p, 0.61, 0.66)));
-  const theta = 0.9 * ease(seg(p, 0.47, 0.51)) * (1 - ease(seg(p, 0.6, 0.63)));
+  const pit1 = ease(seg(p, 0.45, 0.48)) * (1 - ease(seg(p, 0.61, 0.66)));
+  const pit2 = ease(seg(p, 0.78, 0.81)) * (1 - ease(seg(p, 0.925, 0.955)));
+  const pitIn = Math.max(pit1, pit2);
+  const dip = ease(seg(p, 0.79, 0.83));
+  const th1 = 0.9 * ease(seg(p, 0.47, 0.51)) * (1 - ease(seg(p, 0.6, 0.63)));
+  const th2 = 0.62 * ease(seg(p, 0.8, 0.835)) * (1 - ease(seg(p, 0.91, 0.94)));
+  const theta = Math.max(th1, th2);
+  const pa2 = seg(p, 0.84, 0.93);
+  const wig = Math.sin(pa2 * Math.PI * 6) * 0.32 * Math.sin(pa2 * Math.PI) * dip;
   pitcher.visible = pitIn > 0.01;
-  pitcher.position.set(0.25 + (1 - pitIn) * 2.2, 3.15 + (1 - pitIn) * 1.2, 0);
+  pitcher.position.set(0.25 + wig + (1 - pitIn) * 2.2, lerp(3.15, 2.1, dip) + (1 - pitIn) * 1.2, 0);
   pitcher.rotation.z = theta;
-  const milkVisStream = seg(p, 0.48, 0.495) * (1 - seg(p, 0.595, 0.61));
-  setStream(milkStream, 0.25, 3.12, surfY, milkVisStream, 0.07, t);
+  const pourA = seg(p, 0.48, 0.495) * (1 - seg(p, 0.595, 0.61));
+  const pourB = seg(p, 0.835, 0.85) * (1 - seg(p, 0.9, 0.915));
+  setStream(milkStream, pitcher.position.x, pitcher.position.y - 0.03, surfY, Math.max(pourA, pourB * 0.75), pourB > pourA ? 0.045 : 0.07, t);
 
   const spIn = ease(seg(p, 0.62, 0.65)) * (1 - ease(seg(p, 0.77, 0.81)));
   spoon.visible = spIn > 0.01;
-  const orbit = 0.55 * spIn;
-  spoon.position.set(Math.cos(stirAng) * orbit + (1 - spIn) * 1.6, surfY + 0.04 + (1 - spIn) * 2.2, Math.sin(stirAng) * orbit);
+  const sr = 0.55 * spIn * (1 + 0.08 * Math.sin(stirAng * 2));
+  spoon.position.set(Math.cos(stirAng) * sr + (1 - spIn) * 1.6, surfY + 0.04 + (1 - spIn) * 2.2 + Math.sin(stirAng * 2) * 0.012, Math.sin(stirAng) * sr);
+  spoon.rotation.set(Math.sin(stirAng) * 0.05, 0, Math.cos(stirAng) * 0.06 - 0.05);
 
   cup.rotation.y = ease(seg(p, 0, 0.66)) * Math.PI * 2 + Math.sin(t * 0.5) * 0.1 * (1 - seg(p, 0.04, 0.18));
 
@@ -772,8 +888,12 @@ function update(p, t) {
   const mobile = window.innerWidth <= 860;
   let active = 0;
   chapters.forEach((el, i) => {
-    const o = clamp((1 - Math.abs(p - centers[i]) / 0.1) * 2.4);
-    if (Math.abs(p - centers[i]) < Math.abs(p - centers[active])) active = i;
+    const dd = Math.abs(p - centers[i]);
+    const o = clamp((1 - dd / 0.1) * 2.4);
+    if (dd < Math.abs(p - centers[active])) active = i;
+    if (Math.abs(o - (el._o === undefined ? -1 : el._o)) < 0.004 && el._m === mobile) return;
+    el._o = o;
+    el._m = mobile;
     el.style.opacity = o;
     el.style.visibility = o < 0.01 ? 'hidden' : 'visible';
     el.style.setProperty('--o', ((1 - o) * 26) + 'px');
@@ -1038,6 +1158,7 @@ const sceneEls = [...document.querySelectorAll('canvas[data-scene]')].map(el => 
 let last = performance.now();
 let time = 0;
 let firstFrame = true;
+let fpsAcc = 0, fpsN = 0;
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
@@ -1052,7 +1173,20 @@ function frame(now) {
     st.ctx.clearRect(0, 0, st.w, st.h);
     st.def.draw(st.ctx, st.w, st.h, time * st.boost, dt * st.boost, st.s);
   });
+  fpsAcc += dt;
+  fpsN++;
+  if (fpsN >= 45) {
+    const avg = fpsAcc / fpsN;
+    fpsAcc = 0;
+    fpsN = 0;
+    if (time > 3 && avg > 0.028 && pr > 1) {
+      pr = Math.max(1, pr - 0.25);
+      renderer.setPixelRatio(pr);
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+    }
+  }
   if (firstFrame) {
+    canvas.classList.add("on");
     firstFrame = false;
     loaderBar.style.width = '100%';
     setTimeout(() => loader.classList.add('done'), 500);
