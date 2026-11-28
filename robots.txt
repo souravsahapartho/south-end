@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://south-end.vercel.app/sitemap.xml
