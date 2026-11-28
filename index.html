@@ -52,7 +52,7 @@ nav a:hover{color:var(--cream)}
 .burger i::before{top:7px;left:0;right:0}
 .burger.open i{transform:translateY(3.5px) rotate(45deg)}
 .burger.open i::before{transform:translateY(-7px) rotate(-90deg)}
-#story{position:relative;height:520vh;z-index:1}
+#story{position:relative;height:580vh;z-index:1}
 .chapter{--base:-50%;--o:0px;position:fixed;left:var(--pad);top:50%;width:min(470px,40vw);z-index:5;pointer-events:none;opacity:0;visibility:hidden;will-change:opacity,transform;transform:translateY(calc(var(--base) + var(--o)))}
 .chapter .kicker{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:block}
 .chapter h2,.chapter h1{font-size:clamp(38px,5vw,76px);margin-bottom:18px}
@@ -135,16 +135,16 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
   nav{position:fixed;inset:0 0 auto 0;top:0;padding:90px var(--pad) 36px;background:rgba(18,10,6,.96);flex-direction:column;gap:22px;font-size:15px;transform:translateY(-100%);transition:transform .5s cubic-bezier(.2,.7,.2,1);z-index:-1}
   nav.open{transform:none}
   .burger{display:block}
-  .chapter{--base:0px;top:auto;bottom:0;left:0;right:0;width:auto;padding:34px var(--pad) calc(22px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(18,10,6,0) 0,rgba(18,10,6,.94) 30px,#120a06 100%)}
-  .chapter h2,.chapter h1{font-size:clamp(26px,7.2vw,40px);margin-bottom:8px;line-height:1.08}
-  .chapter .kicker{margin-bottom:8px;font-size:11px}
-  .chapter p{max-width:none;font-size:14.5px;line-height:1.5}
-  .hero-cta{margin-top:14px}
+  .chapter{--base:0px;top:auto;bottom:0;left:0;right:0;width:auto;padding:40px var(--pad) calc(clamp(28px,9vh,84px) + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(18,10,6,0) 0,rgba(18,10,6,.94) 30px,#120a06 100%)}
+  .chapter h2,.chapter h1{font-size:clamp(26px,7.2vw,40px);margin-bottom:12px;line-height:1.1}
+  .chapter .kicker{margin-bottom:12px;font-size:11px}
+  .chapter p{max-width:none;font-size:14.5px;line-height:1.55}
+  .hero-cta{margin-top:20px}
   .meter{display:none}
   .cue{display:none}
   .split{grid-template-columns:1fr}
   .stats{gap:10px}
-  #story{height:470vh}
+  #story{height:530vh}
 }
 @media (max-width:480px){
   form.news{flex-direction:column}
@@ -249,6 +249,24 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
   .loc2 small{grid-column:2}
   #foot .cols{grid-template-columns:1fr 1fr}
 }
+
+.dev{color:var(--gold);font-weight:500;letter-spacing:.06em}
+.snd{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 14px;margin-left:26px;border:1px solid rgba(243,231,214,.26);border-radius:99px;background:rgba(18,10,6,.4);color:var(--cream);font:500 11px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:border-color .3s,background .3s}
+.snd:hover{border-color:var(--gold)}
+.snd em{font-style:normal;white-space:nowrap}
+.snd .eq{display:flex;align-items:flex-end;gap:2px;height:14px}
+.snd .eq i{width:2.5px;height:3px;background:var(--gold);border-radius:2px}
+.snd.live .eq i{animation:eq 1s ease-in-out infinite}
+.snd.live .eq i:nth-child(2){animation-delay:-.3s}
+.snd.live .eq i:nth-child(3){animation-delay:-.6s}
+.snd.live .eq i:nth-child(4){animation-delay:-.15s}
+.snd:not(.on) .eq i{background:var(--muted)}
+@keyframes eq{0%,100%{height:3px}50%{height:14px}}
+.snd-hint{position:fixed;top:70px;right:var(--pad);z-index:19;font-size:12px;letter-spacing:.06em;padding:8px 14px;border-radius:99px;background:rgba(214,161,90,.16);border:1px solid rgba(214,161,90,.4);color:var(--cream);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .5s,transform .5s}
+.snd-hint.show{opacity:1;transform:none;animation:hint 2s ease-in-out infinite alternate}
+@keyframes hint{to{opacity:.55}}
+@media (max-width:860px),(max-aspect-ratio:17/20){.snd{margin-left:auto;margin-right:4px;padding:0 11px}.snd em{display:none}}
+@media (prefers-reduced-motion:reduce){.snd.live .eq i,.snd-hint.show{animation:none}}
 </style>
 </head>
 <body>
@@ -265,8 +283,11 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
     <a href="#craft">Craft</a>
     <a href="#visit">Visit</a>
   </nav>
+  <button class="snd on" id="snd" type="button" aria-label="Toggle sound" aria-pressed="true"><span class="eq"><i></i><i></i><i></i><i></i></span><em>Tap for sound</em></button>
   <button class="burger" id="burger" aria-label="Menu"><i></i></button>
 </header>
+
+<div class="snd-hint" id="sndHint">Tap anywhere for sound</div>
 
 <canvas id="scene"></canvas>
 
@@ -392,7 +413,7 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
     <div><h4>Hours</h4><span>Daily · 7:00 – 22:00</span><span>Roastery tours on weekends</span></div>
     <div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Facebook</a><a href="#">WhatsApp</a></div>
   </div>
-  <div class="row"><span>© <span id="year"></span> South End Coffee Roasters. Concept website.</span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></div>
+  <div class="row"><span>© <span id="year"></span> South End Coffee Roasters. Developed by <b class="dev">Vantyr</b></span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></div>
 </footer>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -763,6 +784,15 @@ const cDark = new THREE.Color(0x2a140a);
 const tmpColor = new THREE.Color();
 const dummy = new THREE.Object3D();
 
+
+const EMB = window.innerWidth < 700 ? 30 : 48;
+const embGeo = new THREE.BufferGeometry();
+embGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(EMB * 3), 3));
+const embSeed = Array.from({ length: EMB }, () => ({ x: (Math.random() - 0.5) * 1.8, z: (Math.random() - 0.5) * 1.8, sp: 0.18 + Math.random() * 0.25, ph: Math.random(), w: Math.random() * 6 }));
+const embMat = new THREE.PointsMaterial({ color: 0xffa94d, size: 0.075, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+const embers = new THREE.Points(embGeo, embMat);
+embers.frustumCulled = false;
+rig.add(embers);
 const POWDER = 260;
 const powderGeo = new THREE.BufferGeometry();
 powderGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(POWDER * 3), 3));
@@ -985,9 +1015,18 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
+
+const WQ = [0, 0.377, 0.632, 0.733, 0.968, 1];
+const WP = [0, 0.45, 0.64, 0.76, 0.96, 1];
+function warp(q) {
+  for (let i = 1; i < WQ.length; i++) {
+    if (q <= WQ[i]) return lerp(WP[i - 1], WP[i], (q - WQ[i - 1]) / (WQ[i] - WQ[i - 1]));
+  }
+  return 1;
+}
 function onScroll() {
   const y = window.scrollY;
-  target = clamp((y - storyTop) / (storyH - window.innerHeight));
+  target = warp(clamp((y - storyTop) / (storyH - window.innerHeight)));
   header.classList.toggle('solid', y > 40);
   const max = document.documentElement.scrollHeight - window.innerHeight;
   progress.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
@@ -1117,6 +1156,19 @@ function update(p, t) {
   beans.instanceMatrix.needsUpdate = true;
   beans.instanceColor.needsUpdate = true;
 
+  const ew = seg(p, 0.09, 0.14) * (1 - seg(p, 0.25, 0.29));
+  embMat.opacity = 0.9 * ew;
+  if (ew > 0.01) {
+    const ea = embGeo.attributes.position;
+    for (let i = 0; i < EMB; i++) {
+      const d = embSeed[i];
+      const u = (t * d.sp + d.ph) % 1;
+      ea.setXYZ(i, d.x * (0.7 + u * 0.3) + Math.sin(t * 1.7 + d.w) * 0.14, lerp(HOP_Y + 0.5, HOP_Y + 3.4, u), d.z * (0.7 + u * 0.3) + Math.cos(t * 1.5 + d.w) * 0.14);
+    }
+    ea.needsUpdate = true;
+  }
+  beans.material.emissive.setHex(0xff7a1c);
+  beans.material.emissiveIntensity = 0.2 * ew * (0.6 + 0.4 * Math.sin(t * 5));
   const s2 = seg(p, 0.2, 0.28);
   const pa = powderGeo.attributes.position;
   for (let i = 0; i < POWDER; i++) {
@@ -1187,7 +1239,7 @@ function update(p, t) {
     fw.divideScalar(dist);
     const upv = new V3(0, 1, 0).addScaledVector(fw, -fw.y).normalize();
     const vh = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const sh = 0.11 + 0.05 * ease(seg(p, 0.7, 0.9));
+    const sh = 0.135 + 0.05 * ease(seg(p, 0.7, 0.9));
     camPos.addScaledVector(upv, -vh * sh);
     camLook.addScaledVector(upv, -vh * sh);
   }
@@ -1749,6 +1801,188 @@ else {
 const yr = document.getElementById('year');
 if (yr) yr.textContent = new Date().getFullYear();
 
+
+const Snd = (() => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const btn = document.getElementById('snd'), hint = document.getElementById('sndHint'), label = btn.querySelector('em');
+  let ctx = null, master = null, noise = null, enabled = true, unlocked = false, chimed = false, prev = 0, act = 0, clinkAt = 0;
+  const L = {};
+  try { if (localStorage.getItem('se-sound') === 'off') enabled = false; } catch (e) {}
+  const paint = () => {
+    btn.classList.toggle('on', enabled);
+    btn.classList.toggle('live', enabled && unlocked);
+    btn.setAttribute('aria-pressed', String(enabled));
+    label.textContent = !enabled ? 'Sound off' : unlocked ? 'Sound on' : 'Tap for sound';
+    hint.classList.toggle('show', enabled && !unlocked);
+  };
+  const src = () => {
+    const n = ctx.createBufferSource();
+    n.buffer = noise;
+    n.loop = true;
+    n.start(0, Math.random() * 1.5);
+    return n;
+  };
+  const filt = (type, f, q) => {
+    const b = ctx.createBiquadFilter();
+    b.type = type;
+    b.frequency.value = f;
+    b.Q.value = q || 0.7;
+    return b;
+  };
+  const layer = (...nodes) => {
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    let cur = src();
+    nodes.forEach(n => { cur.connect(n); cur = n; });
+    cur.connect(g);
+    g.connect(master);
+    return { g, nodes };
+  };
+  const osc = (type, f) => {
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = f;
+    o.start();
+    return o;
+  };
+  function build() {
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = enabled ? 0.9 : 0;
+    const comp = ctx.createDynamicsCompressor();
+    master.connect(comp);
+    comp.connect(ctx.destination);
+    const len = ctx.sampleRate * 2;
+    noise = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noise.getChannelData(0);
+    let b0 = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = 0.97 * b0 + 0.03 * w; d[i] = w * 0.6 + b0 * 6; }
+    L.grind = layer(filt('bandpass', 2300, 1.1));
+    const am = ctx.createGain();
+    am.gain.value = 0.55;
+    const lfo = osc('sine', 29), lg = ctx.createGain();
+    lg.gain.value = 0.45;
+    lfo.connect(lg);
+    lg.connect(am.gain);
+    L.grind.g.disconnect();
+    L.grind.g.connect(am);
+    am.connect(master);
+    L.motor = { g: ctx.createGain() };
+    L.motor.g.gain.value = 0;
+    const mo = osc('sawtooth', 74), mf = filt('lowpass', 240, 0.8);
+    mo.connect(mf);
+    mf.connect(L.motor.g);
+    L.motor.g.connect(master);
+    L.esp = layer(filt('bandpass', 1150, 0.8));
+    L.pump = { g: ctx.createGain() };
+    L.pump.g.gain.value = 0;
+    osc('sine', 98).connect(L.pump.g);
+    L.pump.g.connect(master);
+    L.milk = layer(filt('lowpass', 1500, 0.5), filt('bandpass', 700, 0.5));
+    const mlfo = osc('sine', 0.8), mlg = ctx.createGain();
+    mlg.gain.value = 140;
+    mlfo.connect(mlg);
+    mlg.connect(L.milk.nodes[1].frequency);
+    L.steam = layer(filt('highpass', 5200, 0.7));
+    L.stir = layer(filt('lowpass', 650, 0.6));
+    L.swirl = layer(filt('bandpass', 520, 0.8));
+  }
+  const pop = (f, q, a, dur) => {
+    const t = ctx.currentTime;
+    const n = ctx.createBufferSource();
+    n.buffer = noise;
+    n.start(0, Math.random() * 1.5);
+    const b = filt('bandpass', f, q), g = ctx.createGain();
+    g.gain.setValueAtTime(a, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    n.connect(b); b.connect(g); g.connect(master);
+    n.stop(t + dur + 0.03);
+  };
+  const tone = (f, f2, a, dur) => {
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(a, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t);
+    o.stop(t + dur + 0.03);
+  };
+  const win = (p, a, b, c, d) => seg(p, a, b) * (1 - seg(p, c, d));
+  const set = (l, v) => l.g.gain.setTargetAtTime(v, ctx.currentTime, 0.06);
+  const rate = (r, dt) => { let n = 0; for (let i = 0; i < 4; i++) if (Math.random() < r * dt / 4) n++; return n; };
+  function unlock() {
+    if (!AC || !enabled) return;
+    if (!ctx) build();
+    ctx.resume().then(() => { unlocked = true; master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.05); paint(); });
+  }
+  function toggle() {
+    enabled = !enabled;
+    try { localStorage.setItem('se-sound', enabled ? 'on' : 'off'); } catch (e) {}
+    if (!enabled) {
+      if (ctx) { master.gain.setTargetAtTime(0, ctx.currentTime, 0.04); setTimeout(() => { if (!enabled) ctx.suspend(); }, 250); }
+      paint();
+    } else {
+      if (ctx) { ctx.resume(); master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.05); unlocked = true; paint(); } else unlock();
+    }
+  }
+  btn.addEventListener('click', () => { if (!unlocked && enabled) { unlock(); paint(); } else toggle(); });
+  ['pointerup', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, e => { if (!unlocked && enabled && !(e.target.closest && e.target.closest('#snd'))) unlock(); }, { passive: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend(); else if (enabled && unlocked) ctx.resume();
+  });
+  paint();
+  function tick(p, dt, t, introT) {
+    if (!ctx || !enabled || ctx.state !== 'running') { prev = p; return; }
+    const v = Math.abs(p - prev) / Math.max(dt, 0.001);
+    prev = p;
+    act += (Math.min(1, Math.pow(v * 10, 0.7)) - act) * (1 - Math.exp(-dt * 9));
+    const a = act;
+    const iw = introT >= 0 ? seg(introT, 0.2, 0.9) * (1 - seg(introT, 2.8, 3.8)) : 0;
+    const wr = win(p, 0.09, 0.12, 0.23, 0.26);
+    const wg = win(p, 0.2, 0.215, 0.27, 0.285);
+    const we = win(p, 0.3, 0.325, 0.42, 0.44);
+    const ws = win(p, 0.45, 0.47, 0.49, 0.515);
+    const wm = Math.max(win(p, 0.495, 0.515, 0.595, 0.615), win(p, 0.825, 0.845, 0.915, 0.935));
+    const wt = win(p, 0.64, 0.66, 0.74, 0.76);
+    set(L.grind, 0.3 * wg * a);
+    set(L.motor, 0.16 * wg * a);
+    set(L.esp, 0.2 * we * a);
+    set(L.pump, 0.05 * we * a);
+    set(L.milk, 0.34 * wm * a);
+    set(L.steam, 0.1 * ws * Math.max(a, 0.5));
+    set(L.stir, 0.07 * wt * a);
+    set(L.swirl, 0.1 * iw);
+    const rr = Math.max(wr * a, iw * 0.7);
+    for (let i = rate(34 * rr, dt); i > 0; i--) {
+      pop(1100 + Math.random() * 1700, 3, 0.16 + Math.random() * 0.16, 0.04);
+      if (Math.random() < 0.3) tone(170 + Math.random() * 90, 110, 0.1, 0.07);
+    }
+    for (let i = rate(9 * wr * a, dt); i > 0; i--) {
+      pop(3500 + Math.random() * 3000, 1.6, 0.26, 0.022);
+      if (Math.random() < 0.5) pop(2200, 1, 0.14, 0.05);
+    }
+    for (let i = rate(6 * we * a, dt); i > 0; i--) tone(520 + Math.random() * 380, 900 + Math.random() * 500, 0.06, 0.13);
+    for (let i = rate(5 * wm * a, dt); i > 0; i--) tone(160 + Math.random() * 110, 260 + Math.random() * 120, 0.05, 0.14);
+    if (wt * a > 0.25 && t > clinkAt) {
+      clinkAt = t + 0.38 + Math.random() * 0.12;
+      const f = 2700 + Math.random() * 500;
+      tone(f, 0, 0.1, 0.38);
+      tone(f * 1.51, 0, 0.05, 0.25);
+    }
+    if (p > 0.955 && !chimed) {
+      chimed = true;
+      [880, 1318, 1760].forEach((f, i) => setTimeout(() => { if (enabled && ctx.state === 'running') tone(f, 0, 0.11 - i * 0.025, 1.7); }, i * 140));
+    }
+    if (p < 0.9) chimed = false;
+  }
+  return { tick };
+})();
+
 let last = performance.now();
 let time = 0;
 let firstFrame = true;
@@ -1758,6 +1992,7 @@ function frame(now) {
   last = now;
   time += dt;
   current = reduced ? target : current + (target - current) * (1 - Math.exp(-dt * 7));
+  Snd.tick(current, dt, time, introMode === 'run' ? time : -1);
   if (canvas.style.visibility !== 'hidden') {
     update(current, time);
     renderer.render(scene, camera);
