@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>South End Coffee Roasters — From bean to cup</title>
 <meta name="description" content="Small-batch roasted coffee, single-origin beans and fresh bakes. Scroll to watch a cappuccino being made, bean to latte art.">
@@ -9,8 +12,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@300;400;500;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@300;400;500;600&display=swap"></noscript>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
 <style>
 :root{
   --bg:#120a06;
@@ -456,9 +457,6 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
     this.closePath();
   };
 }
-</script>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -2121,8 +2119,8 @@ requestAnimationFrame(frame);
     pars(); counts();
     Array.prototype.forEach.call(document.querySelectorAll('[data-reveal]'), function(e){ e.classList.add('in'); });
   }
-  window.addEventListener('error', function(){ setTimeout(lite, 400); });
-  window.addEventListener('unhandledrejection', function(){ setTimeout(lite, 400); });
+  
+  
   window.addEventListener('load', function(){ setTimeout(lite, 9000); });
   setInterval(function(){ if (root.classList.contains('lite') && scene.classList.contains('on')) root.classList.remove('lite'); }, 1500);
   var burger = document.getElementById('burger'), nav = document.getElementById('nav');
