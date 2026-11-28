@@ -1055,7 +1055,7 @@ const camKeys = [
   { p: 0.72, pos: [0, 7.4, 7.6], look: [0, 1.2, 0.1] },
   { p: 0.86, pos: [0, 8.6, 6.2], look: [0, 1.1, 0.12] },
   { p: 0.95, pos: [0, 10.2, 4.9], look: [0, 1.05, 0.15] },
-  { p: 1, pos: [0, 7.1, 2.4], look: [0, 1.5, 0.05] }
+  { p: 1, pos: [0, 8.8, 3.3], look: [0, 1.35, 0.05] }
 ];
 const camPos = new V3(), camLook = new V3();
 function camAt(p) {
@@ -1393,7 +1393,7 @@ function update(p, t) {
   meter.classList.toggle('show', p > 0.02 && p < 0.99);
   let active = 0;
   chapters.forEach((el, i) => {
-    const dd = Math.abs(p - centers[i]);
+    const dd = (i === chapters.length - 1 && p > centers[i]) ? 0 : Math.abs(p - centers[i]);
     const o = clamp((1 - dd / 0.1) * 2.4);
     if (dd < Math.abs(p - centers[active])) active = i;
     if (Math.abs(o - (el._o === undefined ? -1 : el._o)) < 0.004 && el._m === stack) return;
