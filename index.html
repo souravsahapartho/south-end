@@ -1981,7 +1981,7 @@ const Snd = (() => {
   function unlock() {
     if (!AC || !enabled) return;
     if (!ctx) build();
-    ctx.resume().then(() => { unlocked = true; master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.05); paint(); });
+    ctx.resume().then(() => { if (ctx.state === 'running') { unlocked = true; master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.05); } paint(); }).catch(() => {});
   }
   function toggle() {
     enabled = !enabled;
@@ -1994,10 +1994,10 @@ const Snd = (() => {
     }
   }
   btn.addEventListener('click', toggle);
-  ['pointerup', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, e => { if (!unlocked && enabled && !(e.target.closest && e.target.closest('#snd'))) unlock(); }, { passive: true }));
+  ['pointerdown', 'pointerup', 'mousedown', 'click', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, e => { if (enabled && (!unlocked || (ctx && ctx.state !== 'running')) && !(e.target.closest && e.target.closest('#snd'))) { unlocked = false; unlock(); } }, { passive: true, capture: true }));
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
-    if (document.hidden) ctx.suspend(); else if (enabled && unlocked) ctx.resume();
+    if (document.hidden) ctx.suspend(); else if (enabled && unlocked) ctx.resume().catch(() => {});
   });
   paint();
   if (enabled && AC) {
