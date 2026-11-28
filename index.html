@@ -33,7 +33,7 @@ canvas{display:block}
 #progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-2));z-index:60}
 .loader{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .8s ease,visibility .8s}
 .loader.done{opacity:0;visibility:hidden}
-#scene{opacity:0;transition:opacity 1.2s ease}
+#scene{opacity:0;transition:opacity .6s ease}
 #scene.on{opacity:1}
 .loader-inner{text-align:center}
 .loader-mark{font-family:Fraunces,serif;font-size:clamp(28px,6vw,44px);letter-spacing:.02em}
@@ -154,6 +154,101 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
   [data-reveal]{transition:none;opacity:1;transform:none}
   .cue i,.loc::before,.marquee div,footer .mark{animation:none}
 }
+
+.brand .long{color:inherit;font-style:normal}
+@media (max-width:1100px){.brand .long{display:none}}
+.tagline{display:block;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.statement{padding:clamp(90px,14vw,190px) var(--pad);background:var(--bg)}
+.statement .line{display:block;font-family:Fraunces,serif;font-weight:300;font-size:clamp(36px,8.2vw,132px);line-height:1.02;letter-spacing:-.02em;margin:0 0 .1em;background:linear-gradient(90deg,#f3e7d6 0,#f3e7d6 calc(var(--p,0)*135% - 35%),rgba(243,231,214,.12) calc(var(--p,0)*135%),rgba(243,231,214,.12) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.roasts{position:relative;background:var(--bg)}
+.roasts-head,.menu-head{padding:clamp(80px,12vw,160px) var(--pad) clamp(40px,6vw,80px);display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end}
+.roasts-head h2,.menu-head h2{font-size:clamp(40px,7vw,104px);line-height:1}
+.roasts-head p,.menu-head p{color:var(--muted);max-width:420px}
+.stack-item{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:flex-end;isolation:isolate;border-top:1px solid var(--line)}
+.stack-item .bgc{position:absolute;inset:0;z-index:-2}
+.stack-item .bgc canvas{display:block;width:100%;height:100%}
+.stack-item .shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,4,2,.05) 25%,rgba(8,4,2,.85) 100%)}
+.stack-item::after{content:"";position:absolute;inset:0;background:#080402;opacity:calc(var(--s,0)*.75);pointer-events:none;z-index:3}
+.stack-item .inner{width:100%;padding:0 var(--pad) clamp(36px,7vh,80px);display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,5vw,80px);align-items:end;transform:scale(calc(1 - var(--s,0)*.05));transform-origin:50% 100%}
+.big-num{font-family:Fraunces,serif;font-size:clamp(110px,22vw,320px);line-height:.78;color:transparent;-webkit-text-stroke:1px rgba(243,231,214,.3);transform:translateY(calc((1 - var(--p,0))*60px));opacity:var(--p,0)}
+.stack-item .txt{max-width:560px;opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0))*40px))}
+.stack-item h3{font-size:clamp(34px,5.6vw,80px);line-height:1;margin:0 0 14px}
+.stack-item p{color:rgba(243,231,214,.74);font-size:clamp(15px,1.3vw,18px)}
+.lvl{display:flex;align-items:center;gap:12px;margin:22px 0 16px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.lvl .bar{flex:1;max-width:260px;height:3px;background:rgba(243,231,214,.16);border-radius:3px;overflow:hidden}
+.lvl .bar i{display:block;height:100%;width:calc(var(--lvl,.5)*var(--p,0)*100%);background:linear-gradient(90deg,var(--gold),var(--gold-2))}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips em{font-style:normal;font-size:13px;padding:7px 14px;border:1px solid rgba(243,231,214,.25);border-radius:99px;opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0))*18px))}
+.menu{background:var(--bg-2);padding-bottom:clamp(30px,5vw,60px)}
+.menu-row{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:clamp(16px,4vw,60px);align-items:center;padding:clamp(28px,4.4vw,56px) var(--pad);isolation:isolate;overflow:hidden}
+.menu-row::before{content:"";position:absolute;left:0;top:0;height:1px;width:calc(var(--p,0)*100%);background:linear-gradient(90deg,var(--gold),transparent)}
+.menu-row canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.55;transition:opacity .5s}
+.menu-row:hover canvas{opacity:.95}
+.menu-row .no{font-size:13px;letter-spacing:.2em;color:var(--gold)}
+.menu-row h3{font-size:clamp(30px,5.4vw,76px);line-height:1;margin-bottom:8px;transform:translateX(calc((1 - var(--p,0))*-50px));opacity:var(--p,0);transition:letter-spacing .5s}
+.menu-row:hover h3{letter-spacing:.015em}
+.menu-row p{max-width:360px;color:var(--muted);opacity:var(--p,0)}
+.menu-row .pill{font-size:11px;letter-spacing:.22em;text-transform:uppercase;padding:8px 16px;border:1px solid rgba(243,231,214,.3);border-radius:99px;white-space:nowrap}
+.moments{background:var(--bg)}
+.moments-head{padding:clamp(80px,12vw,160px) var(--pad) clamp(30px,5vw,60px);max-width:1200px}
+.moments-head h2{font-size:clamp(40px,7.4vw,112px);line-height:1}
+.moments-head p{color:var(--muted);max-width:520px;margin-top:20px}
+.band{position:relative;min-height:88vh;min-height:88svh;display:flex;align-items:center;isolation:isolate;overflow:hidden;margin-bottom:10px;clip-path:inset(calc((1 - var(--p,0))*12%) calc((1 - var(--p,0))*5%) calc((1 - var(--p,0))*12%) calc((1 - var(--p,0))*5%) round calc((1 - var(--p,0))*36px))}
+.band canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.band .shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,4,2,.84) 0,rgba(8,4,2,.38) 55%,rgba(8,4,2,0))}
+.band .bt{padding:0 var(--pad);max-width:720px;opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0))*50px))}
+.band h3{font-size:clamp(34px,6vw,86px);line-height:1.02;margin-bottom:18px}
+.band p{color:rgba(243,231,214,.8);max-width:460px;font-size:clamp(15px,1.4vw,19px)}
+.good{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.good span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:7px 14px;border:1px solid rgba(243,231,214,.28);border-radius:99px}
+.stats{gap:clamp(24px,5vw,60px)}
+.stats b{font-family:Fraunces,serif;font-weight:300;font-size:clamp(44px,6vw,84px);line-height:1;background:linear-gradient(180deg,var(--gold-2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.visual.wide{aspect-ratio:16/11}
+.timeline{position:relative;margin-top:clamp(60px,9vw,120px);padding-left:clamp(48px,7vw,90px);max-width:900px}
+.timeline::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.timeline::after{content:"";position:absolute;left:11px;top:6px;width:2px;margin-left:-.5px;height:calc((100% - 12px)*var(--p,0));background:linear-gradient(180deg,var(--gold),var(--gold-2));box-shadow:0 0 14px rgba(214,161,90,.6)}
+.tl{position:relative;padding:0 0 clamp(34px,5vw,60px);opacity:clamp(.22,calc(.22 + (var(--p,0)*3.4 - var(--i))*.78),1);transform:translateX(calc((1 - clamp(0,calc(var(--p,0)*3.4 - var(--i)),1))*30px))}
+.tl::before{content:"";position:absolute;left:calc(-1*clamp(48px,7vw,90px) + 6px);top:8px;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 6px rgba(214,161,90,.15)}
+.tl b{font-family:Fraunces,serif;font-weight:300;color:var(--gold);font-size:14px;letter-spacing:.2em}
+.tl h3{font-size:clamp(28px,4vw,52px);margin:4px 0 8px}
+.tl p{color:var(--muted);max-width:480px}
+.visit-top{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+.radar{position:relative;aspect-ratio:1/1;max-width:380px;justify-self:end;width:100%;border-radius:50%;overflow:hidden;border:1px solid var(--line)}
+.radar canvas{width:100%;height:100%;display:block}
+.rows{margin-top:clamp(36px,6vw,70px)}
+.loc2{display:grid;grid-template-columns:auto 1fr auto;gap:clamp(14px,3vw,40px);align-items:center;padding:clamp(22px,3vw,36px) 0;border-top:1px solid var(--line);position:relative}
+.loc2::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:calc(var(--p,0)*100%);background:var(--gold)}
+.pin{width:14px;height:14px;border-radius:50%;background:var(--gold);position:relative}
+.pin::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid var(--gold);animation:ping 2.4s ease-out infinite}
+@keyframes ping{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.loc2 h3{font-size:clamp(24px,3.4vw,44px)}
+.loc2 p{color:var(--muted)}
+.loc2 small{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+#foot{position:relative;overflow:hidden;background:#0b0603;padding:clamp(90px,14vw,190px) var(--pad) 28px;isolation:isolate;text-align:left;border:0}
+#foot>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#foot .cta h2{font-size:clamp(40px,8vw,120px);line-height:1;max-width:11ch}
+#foot .cta p{color:var(--muted);margin:18px 0 28px;max-width:420px}
+#foot .mark{margin:clamp(70px,12vw,170px) 0 0;font-family:Fraunces,serif;font-weight:300;font-size:clamp(46px,13.4vw,220px);line-height:.92;letter-spacing:-.035em;background:linear-gradient(100deg,#7a4b24 0%,#f0c58a 45%,#7a4b24 90%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s linear infinite;white-space:nowrap;transform:none;opacity:1}
+#foot .mark small{display:block;font-family:Inter,sans-serif;font-size:clamp(10px,1.5vw,19px);letter-spacing:.6em;text-transform:uppercase;margin-top:14px;-webkit-text-fill-color:#b9a58f}
+@keyframes sheen{0%{background-position:0 0}100%{background-position:-240% 0}}
+#foot .cols{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:30px;margin-top:clamp(50px,7vw,90px);padding-top:30px;border-top:1px solid var(--line)}
+#foot .cols h4{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:500}
+#foot .cols a,#foot .cols span{display:block;color:var(--muted);padding:3px 0;transition:color .3s,transform .3s}
+#foot .cols a:hover{color:var(--cream);transform:translateX(6px)}
+#foot .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:40px;color:var(--muted);font-size:13px}
+@media (max-width:860px){
+  .roasts-head,.menu-head,.visit-top{grid-template-columns:1fr}
+  .stack-item .inner{grid-template-columns:1fr;gap:6px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  .big-num{font-size:clamp(90px,34vw,170px)}
+  .menu-row{grid-template-columns:1fr;gap:8px;padding-top:34px;padding-bottom:34px}
+  .menu-row .pill{justify-self:start}
+  .band{align-items:flex-end;padding-bottom:36px}
+  .band .shade{background:linear-gradient(0deg,rgba(8,4,2,.92) 0,rgba(8,4,2,.5) 55%,rgba(8,4,2,0))}
+  .radar{justify-self:start;max-width:240px}
+  .loc2{grid-template-columns:auto 1fr}
+  .loc2 small{grid-column:2}
+  #foot .cols{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
@@ -162,10 +257,11 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
 <script>(function(){var l=document.getElementById("loader");var d=function(){l.classList.add("done")};if(document.readyState==="complete"){setTimeout(d,300)}else{addEventListener("load",function(){setTimeout(d,300)})}setTimeout(d,2200)})()</script>
 
 <header id="top">
-  <a class="brand" href="#">South End<span>.</span></a>
+  <a class="brand" href="#">South End<em class="long"> Coffee Roasters</em><span>.</span></a>
   <nav id="nav">
     <a href="#beans">Beans</a>
     <a href="#bakery">Bakery</a>
+    <a href="#moments">Moments</a>
     <a href="#craft">Craft</a>
     <a href="#visit">Visit</a>
   </nav>
@@ -212,34 +308,45 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
 </section>
 
 <main>
-  <div class="marquee"><div><span>Single origin</span><b>✦</b><span>Small batch</span><b>✦</b><span>Roasted on site</span><b>✦</b><span>Baked every morning</span><b>✦</b><span>Single origin</span><b>✦</b><span>Small batch</span><b>✦</b><span>Roasted on site</span><b>✦</b><span>Baked every morning</span><b>✦</b></div></div>
-
-  <section class="block" id="beans">
-    <div class="sec-head" data-reveal>
-      <div><span class="eyebrow">Whole bean</span><h2>Roasted in small batches.</h2></div>
-      <p>Freshly roasted bags for your grinder at home. Pick a roast level and we'll ship it within days of roasting.</p>
-    </div>
-    <div class="grid">
-      <article class="card" data-reveal><div class="thumb t1"><canvas data-scene="beans"></canvas><span>Medium roast</span></div><div class="card-body"><h3>House Blend</h3><p>Our everyday coffee. Smooth, balanced, easy to love with milk or without.</p><div class="notes"><em>Cocoa</em><em>Toasted nut</em><em>Caramel</em></div></div></article>
-      <article class="card" data-reveal style="--d:.08s"><div class="thumb t2"><canvas data-scene="drip"></canvas><span>Light roast</span></div><div class="card-body"><h3>Hill Single Origin</h3><p>Grown on high slopes, bright and clean with a long, sweet finish.</p><div class="notes"><em>Citrus</em><em>Honey</em><em>Floral</em></div></div></article>
-      <article class="card" data-reveal style="--d:.16s"><div class="thumb t3"><canvas data-scene="smoke"></canvas><span>Dark roast</span></div><div class="card-body"><h3>Midnight Espresso</h3><p>Bold and syrupy, built to stand up in a latte or a short, strong shot.</p><div class="notes"><em>Dark chocolate</em><em>Molasses</em><em>Smoke</em></div></div></article>
-      <article class="card" data-reveal style="--d:.24s"><div class="thumb t4"><canvas data-scene="stars"></canvas><span>Decaf</span></div><div class="card-body"><h3>Quiet Evening</h3><p>Water-processed decaf with all the flavour and none of the late-night regret.</p><div class="notes"><em>Malt</em><em>Almond</em><em>Brown sugar</em></div></div></article>
-    </div>
+  <section class="statement">
+    <span class="eyebrow" data-reveal>Our promise</span>
+    <span class="line" data-par>Roasted on site.</span>
+    <span class="line" data-par>Baked every morning.</span>
+    <span class="line" data-par>Poured with care.</span>
+    <span class="line" data-par>Made to linger.</span>
   </section>
-
-  <section class="block" id="bakery" style="background:var(--bg-2)">
-    <div class="sec-head" data-reveal>
+  <section class="roasts" id="beans">
+    <div class="roasts-head" data-reveal>
+      <div><span class="eyebrow">Whole bean</span><h2>Four roasts, one standard.</h2></div>
+      <p>Freshly roasted bags for your grinder at home. Pick a roast level and we ship within days of roasting.</p>
+    </div>
+    <article class="stack-item t1" data-par style="--lvl:.55"><div class="bgc"><canvas data-scene="beans"></canvas></div><i class="shade"></i><div class="inner"><div class="big-num">01</div><div class="txt"><span class="tagline">Medium roast</span><h3>House Blend</h3><p>Our everyday coffee. Smooth, balanced and easy to love with milk or without.</p><div class="lvl"><span>Roast</span><div class="bar"><i></i></div></div><div class="chips"><em>Cocoa</em><em>Toasted nut</em><em>Caramel</em></div></div></div></article>
+    <article class="stack-item t2" data-par style="--lvl:.28"><div class="bgc"><canvas data-scene="drip"></canvas></div><i class="shade"></i><div class="inner"><div class="big-num">02</div><div class="txt"><span class="tagline">Light roast</span><h3>Hill Single Origin</h3><p>Grown on high slopes. Bright and clean with a long, sweet finish.</p><div class="lvl"><span>Roast</span><div class="bar"><i></i></div></div><div class="chips"><em>Citrus</em><em>Honey</em><em>Floral</em></div></div></div></article>
+    <article class="stack-item t3" data-par style="--lvl:.92"><div class="bgc"><canvas data-scene="smoke"></canvas></div><i class="shade"></i><div class="inner"><div class="big-num">03</div><div class="txt"><span class="tagline">Dark roast</span><h3>Midnight Espresso</h3><p>Bold and syrupy, built to stand up in a latte or a short, strong shot.</p><div class="lvl"><span>Roast</span><div class="bar"><i></i></div></div><div class="chips"><em>Dark chocolate</em><em>Molasses</em><em>Smoke</em></div></div></div></article>
+    <article class="stack-item t4" data-par style="--lvl:.5"><div class="bgc"><canvas data-scene="stars"></canvas></div><i class="shade"></i><div class="inner"><div class="big-num">04</div><div class="txt"><span class="tagline">Decaf</span><h3>Quiet Evening</h3><p>Water-processed decaf with all the flavour and none of the late-night regret.</p><div class="lvl"><span>Roast</span><div class="bar"><i></i></div></div><div class="chips"><em>Malt</em><em>Almond</em><em>Brown sugar</em></div></div></div></article>
+  </section>
+  <section class="menu" id="bakery">
+    <div class="menu-head" data-reveal>
       <div><span class="eyebrow">From the oven</span><h2>Baked every morning.</h2></div>
       <p>Pastries and desserts made to sit next to a good coffee, not to compete with it.</p>
     </div>
-    <div class="grid">
-      <article class="card" data-reveal><div class="thumb t5"><canvas data-scene="crumbs"></canvas><span>Fresh daily</span></div><div class="card-body"><h3>Butter Croissant</h3><p>Flaky, golden and laminated by hand.</p></div></article>
-      <article class="card" data-reveal style="--d:.08s"><div class="thumb t6"><canvas data-scene="steam"></canvas><span>Signature</span></div><div class="card-body"><h3>Fudge Brownie</h3><p>Dense, glossy and dark enough to match an espresso.</p></div></article>
-      <article class="card" data-reveal style="--d:.16s"><div class="thumb t7"><canvas data-scene="swirl"></canvas><span>Slice</span></div><div class="card-body"><h3>Baked Cheesecake</h3><p>Creamy centre, crisp biscuit base, a hint of vanilla.</p></div></article>
-      <article class="card" data-reveal style="--d:.24s"><div class="thumb t8"><canvas data-scene="dust"></canvas><span>Savoury</span></div><div class="card-body"><h3>Sourdough Sandwich</h3><p>Slow-fermented bread, toasted and stacked fresh.</p></div></article>
-    </div>
+    <div class="menu-row" data-par><span class="no">01</span><div><h3>Butter Croissant</h3><p>Flaky, golden and laminated by hand.</p></div><span class="pill">Fresh daily</span><canvas data-scene="crumbs"></canvas></div>
+    <div class="menu-row" data-par><span class="no">02</span><div><h3>Fudge Brownie</h3><p>Dense, glossy and dark enough to match an espresso.</p></div><span class="pill">Signature</span><canvas data-scene="steam"></canvas></div>
+    <div class="menu-row" data-par><span class="no">03</span><div><h3>Baked Cheesecake</h3><p>Creamy centre, crisp biscuit base, a hint of vanilla.</p></div><span class="pill">Slice</span><canvas data-scene="swirl"></canvas></div>
+    <div class="menu-row" data-par><span class="no">04</span><div><h3>Sourdough Sandwich</h3><p>Slow-fermented bread, toasted and stacked fresh.</p></div><span class="pill">Savoury</span><canvas data-scene="dust"></canvas></div>
   </section>
-
+  <section class="moments" id="moments">
+    <div class="moments-head" data-reveal>
+      <span class="eyebrow">Why we gather</span>
+      <h2>Coffee is just the excuse.</h2>
+      <p>People don't sit in cafés for caffeine alone. They come for the pause, the company and the feeling of being somewhere nice.</p>
+    </div>
+    <div class="band" data-par><canvas data-scene="hearts"></canvas><i class="shade"></i><div class="bt"><span class="tagline">First dates</span><h3>Somewhere easy to say hello.</h3><p>A coffee is a small commitment with a big payoff. No dinner pressure, no clock ticking, just a table and a good reason to stay another hour.</p><div class="good"><span>First dates</span><span>Anniversaries</span><span>Slow talks</span></div></div></div>
+    <div class="band" data-par><canvas data-scene="sun"></canvas><i class="shade"></i><div class="bt"><span class="tagline">Slow mornings</span><h3>The best part of the day, before it starts.</h3><p>Light through the window, a warm cup, nowhere to be yet. People come for the ritual as much as the caffeine.</p><div class="good"><span>Solo time</span><span>Journaling</span><span>Reading</span></div></div></div>
+    <div class="band" data-par><canvas data-scene="rain"></canvas><i class="shade"></i><div class="bt"><span class="tagline">Rainy days</span><h3>Rain outside, nowhere to be.</h3><p>When the weather turns, a café turns into a shelter. Steam on the glass, low music and a seat that's yours until it stops.</p><div class="good"><span>Catching up</span><span>Comfort</span><span>Playlists</span></div></div></div>
+    <div class="band" data-par><canvas data-scene="lamp"></canvas><i class="shade"></i><div class="bt"><span class="tagline">Late nights</span><h3>Quiet focus, warm light.</h3><p>Deadlines, side projects, long reads. A steady cup and a corner table make hard work feel a little kinder.</p><div class="good"><span>Study</span><span>Work</span><span>Writing</span></div></div></div>
+    <div class="band" data-par><canvas data-scene="bubbles"></canvas><i class="shade"></i><div class="bt"><span class="tagline">With friends</span><h3>Where one cup becomes three hours.</h3><p>Friends rarely meet for the coffee. They meet for each other, and the coffee gives the conversation somewhere to sit.</p><div class="good"><span>Friends</span><span>Family</span><span>Team catch-ups</span></div></div></div>
+  </section>
   <section class="block" id="craft">
     <div class="split">
       <div data-reveal>
@@ -249,24 +356,23 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
         <p>Training, equipment and support for cafés that want to do it properly are part of the story too.</p>
         <div class="stats"><div><b data-count="12">0</b><span>Origins</span></div><div><b data-count="48">0</b><span>Hours to ship</span></div><div><b data-count="100">0</b><span>% small batch</span></div></div>
       </div>
-      <div class="visual" data-reveal style="--d:.12s"><canvas data-scene="roast"></canvas></div>
+      <div class="visual wide" data-reveal style="--d:.12s"><canvas data-scene="roast"></canvas></div>
     </div>
-    <div class="steps" style="margin-top:clamp(50px,8vw,100px)">
-      <div class="step" data-reveal><b>01</b><div><h3>Source</h3><p>We taste dozens of lots and only buy the ones that earn a place.</p></div></div>
-      <div class="step" data-reveal><b>02</b><div><h3>Roast</h3><p>Profiles are tuned per origin, logged, and tasted the next morning.</p></div></div>
-      <div class="step" data-reveal><b>03</b><div><h3>Brew</h3><p>Baristas dial in every day, because beans and weather change.</p></div></div>
+    <div class="timeline" data-par>
+      <div class="tl" style="--i:0"><b>01</b><h3>Source</h3><p>We taste dozens of lots and only buy the ones that earn a place.</p></div>
+      <div class="tl" style="--i:1"><b>02</b><h3>Roast</h3><p>Profiles are tuned per origin, logged and tasted the next morning.</p></div>
+      <div class="tl" style="--i:2"><b>03</b><h3>Brew</h3><p>Baristas dial in every day, because beans and weather change.</p></div>
     </div>
   </section>
-
   <section class="block visit" id="visit">
-    <div class="sec-head" data-reveal>
-      <div><span class="eyebrow">Visit</span><h2>Come sit a while.</h2></div>
-      <p>Replace these placeholders with your real branches, hours and phone numbers.</p>
+    <div class="visit-top" data-reveal>
+      <div><span class="eyebrow">Visit</span><h2>Come sit a while.</h2><p style="color:var(--muted);max-width:420px;margin-top:16px">Three spots, one standard. Pick the one closest to you.</p></div>
+      <div class="radar"><canvas data-scene="radar"></canvas></div>
     </div>
-    <div class="grid">
-      <div class="loc" data-reveal><h3>Flagship Café</h3><p>Street address, area, city</p><small>Daily · 8:00 – 22:00</small></div>
-      <div class="loc" data-reveal style="--d:.08s"><h3>Roastery &amp; Bar</h3><p>Street address, area, city</p><small>Daily · 7:00 – 21:00</small></div>
-      <div class="loc" data-reveal style="--d:.16s"><h3>Express Counter</h3><p>Street address, area, city</p><small>Daily · 7:30 – 20:00</small></div>
+    <div class="rows">
+      <div class="loc2" data-par><span class="pin"></span><div><h3>Flagship Café</h3><p>Street address, area, city</p></div><small>Daily · 8:00 – 22:00</small></div>
+      <div class="loc2" data-par><span class="pin"></span><div><h3>Roastery &amp; Bar</h3><p>Street address, area, city</p></div><small>Daily · 7:00 – 21:00</small></div>
+      <div class="loc2" data-par><span class="pin"></span><div><h3>Express Counter</h3><p>Street address, area, city</p></div><small>Daily · 7:30 – 20:00</small></div>
     </div>
     <div data-reveal style="margin-top:clamp(50px,8vw,90px)">
       <h2 style="font-size:clamp(30px,4.4vw,56px);max-width:16ch">New roasts, in your inbox.</h2>
@@ -277,12 +383,17 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
     </div>
   </section>
 </main>
-
-<footer>
-  <div class="mark">South End</div>
-  <div class="row"><span>© <span id="year"></span> South End Coffee Roasters. Concept website.</span><span>Roasted with care.</span></div>
+<footer id="foot">
+  <canvas data-scene="footer"></canvas>
+  <div class="cta" data-reveal><span class="eyebrow">See you soon</span><h2>Your table is waiting.</h2><p>Come for the coffee, stay for the company.</p><a class="btn primary" href="#visit">Find a café</a></div>
+  <div class="mark" data-reveal>South End<small>Coffee Roasters</small></div>
+  <div class="cols" data-reveal>
+    <div><h4>Explore</h4><a href="#beans">Beans</a><a href="#bakery">Bakery</a><a href="#moments">Moments</a><a href="#craft">Craft</a></div>
+    <div><h4>Hours</h4><span>Daily · 7:00 – 22:00</span><span>Roastery tours on weekends</span></div>
+    <div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Facebook</a><a href="#">WhatsApp</a></div>
+  </div>
+  <div class="row"><span>© <span id="year"></span> South End Coffee Roasters. Concept website.</span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></div>
 </footer>
-
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -432,6 +543,17 @@ const hGeo = new THREE.TubeGeometry(handleCurve, hSeg, 0.075, hRad, false);
 }
 cup.add(new THREE.Mesh(hGeo, ceramic));
 
+const bandMid = new THREE.Mesh(new THREE.TorusGeometry(1.364, 0.005, 8, 128), gold);
+bandMid.rotation.x = Math.PI / 2;
+bandMid.position.y = 1.2;
+cup.add(bandMid);
+const saucerMid = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.006, 8, 128), gold);
+saucerMid.rotation.x = Math.PI / 2;
+saucerMid.position.y = 0.1;
+saucer.add(saucerMid);
+ceramic.sheen = 0.25;
+ceramic.sheenColor = new THREE.Color(0xffe9cf);
+ceramic.specularIntensity = 1;
 const innerY = [0.16, 0.2, 0.35, 0.7, 1.15, 1.5];
 const innerRad = [0.001, 0.5, 0.75, 1.05, 1.26, 1.33];
 function innerR(y) {
@@ -459,7 +581,7 @@ function ripple(g, x, y, t, amt, maxR, col) {
     g.strokeStyle = 'rgba(' + col + ',' + (0.4 * (1 - ph) * amt) + ')';
     g.lineWidth = 2.2;
     g.beginPath();
-    g.arc(x, y, 2 + ph * maxR, 0, Math.PI * 2);
+    g.arc(x, y, Math.max(0.1, 2 + ph * Math.max(0, maxR)), 0, Math.PI * 2);
     g.stroke();
   }
 }
@@ -875,7 +997,86 @@ function onScroll() {
 window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
+
+const FORM = window.innerWidth < 700 ? 90 : 170;
+const formMat = new THREE.MeshStandardMaterial({ color: 0xb06b30, emissive: 0x3a1a08, roughness: 0.38, metalness: 0.12 });
+const formMesh = new THREE.InstancedMesh(beanGeo, formMat, FORM);
+formMesh.frustumCulled = false;
+rig.add(formMesh);
+const cupProf = [[0.55, 0.05], [0.64, 0.1], [0.82, 0.2], [1.05, 0.5], [1.27, 0.95], [1.38, 1.3], [1.43, 1.5]];
+const fd = Array.from({ length: FORM }, (_, i) => {
+  const onCup = i < FORM * 0.74;
+  const th = Math.random() * Math.PI * 2;
+  let r, y;
+  if (onCup) {
+    const f = Math.random() * (cupProf.length - 1);
+    const k = Math.floor(f), q = f - k;
+    r = lerp(cupProf[k][0], cupProf[k + 1][0], q) * 1.03;
+    y = 0.08 + lerp(cupProf[k][1], cupProf[k + 1][1], q);
+  } else {
+    r = 1.0 + Math.random() * 1.4;
+    y = 0.28;
+  }
+  return {
+    tx: r * Math.cos(th), ty: y, tz: r * Math.sin(th),
+    a0: Math.random() * Math.PI * 2, R: 1.7 + Math.random() * 2.2, sp: 0.9 + Math.random() * 1.1,
+    h0: 0.3 + Math.random() * 3.2, ph: Math.random() * 6.28, o: Math.random(),
+    s: 0.85 + Math.random() * 0.4, rx: Math.random() * 6, ry: Math.random() * 6
+  };
+});
+const FALL = 14;
+const fallMesh = new THREE.InstancedMesh(beanGeo, formMat, FALL);
+fallMesh.frustumCulled = false;
+rig.add(fallMesh);
+const fl = Array.from({ length: FALL }, (_, i) => ({ x: (Math.random() - 0.5) * 0.9, z: (Math.random() - 0.5) * 0.9, t0: 3.5 + i * 0.13, rx: Math.random() * 6, ry: Math.random() * 6 }));
+let introMode = null;
+const idm = new THREE.Object3D();
+function introTick(t, p) {
+  if (introMode === null) introMode = (reduced || p > 0.04) ? 'done' : 'run';
+  if (introMode === 'run' && (p > 0.05 || t > 6)) introMode = 'done';
+  if (introMode === 'done') {
+    if (formMesh.visible) {
+      formMesh.visible = false;
+      fallMesh.visible = false;
+      ceramic.opacity = 1; gold.opacity = 1;
+      ceramic.transparent = false; gold.transparent = false;
+      ceramic.needsUpdate = true; gold.needsUpdate = true;
+      cup.visible = true; saucer.visible = true;
+    }
+    return;
+  }
+  const f = ease(seg(t, 1.9, 3.5));
+  ceramic.transparent = gold.transparent = f < 1;
+  ceramic.opacity = gold.opacity = f;
+  cup.visible = saucer.visible = f > 0.01;
+  for (let i = 0; i < FORM; i++) {
+    const d = fd[i];
+    const e = ease(seg(t, 0.5 + d.o * 1.3, 2.3 + d.o * 1.1));
+    const ang = d.a0 + t * d.sp;
+    const rr = d.R * (1 - 0.2 * Math.sin(t * 0.8 + d.ph));
+    const sx = Math.cos(ang) * rr, sz = Math.sin(ang) * rr, sy = d.h0 + 0.6 * Math.sin(t * 1.3 + d.ph);
+    idm.position.set(lerp(sx, d.tx, e), lerp(sy, d.ty, e) + Math.sin(Math.PI * e) * 0.9, lerp(sz, d.tz, e));
+    idm.rotation.set(d.rx + t * 2 * (1 - e), d.ry + t * 1.6 * (1 - e), d.ph);
+    const sc = d.s * ease(seg(t, 0, 0.5)) * (1 - ease(seg(t, 3.0, 4.0)));
+    idm.scale.setScalar(Math.max(sc, 0.0001));
+    idm.updateMatrix();
+    formMesh.setMatrixAt(i, idm.matrix);
+  }
+  formMesh.instanceMatrix.needsUpdate = true;
+  for (let i = 0; i < FALL; i++) {
+    const d = fl[i];
+    const u = clamp((t - d.t0) / 0.9);
+    idm.position.set(d.x, lerp(6.8, 1.0, u * u), d.z);
+    idm.rotation.set(d.rx + t * 4, d.ry + t * 3, 0);
+    idm.scale.setScalar(u > 0 && u < 1 ? 0.95 * (u > 0.85 ? (1 - u) * 6.6 : 1) : 0.0001);
+    idm.updateMatrix();
+    fallMesh.setMatrixAt(i, idm.matrix);
+  }
+  fallMesh.instanceMatrix.needsUpdate = true;
+}
 function update(p, t) {
+  introTick(t, p);
+
   const small = stack;
   cup.rotation.y = 0.6 * Math.sin(Math.PI * seg(p, 0, 0.14));
 
@@ -1198,58 +1399,306 @@ scenes.dust = {
   }
 };
 
+
+const heartPath = (g, x, y, z) => {
+  g.beginPath();
+  g.moveTo(x, y + z * 0.35);
+  g.bezierCurveTo(x - z, y - z * 0.4, x - z * 0.6, y - z * 1.2, x, y - z * 0.6);
+  g.bezierCurveTo(x + z * 0.6, y - z * 1.2, x + z, y - z * 0.4, x, y + z * 0.35);
+  g.closePath();
+};
+const bgGrad = (g, w, h, a, b) => {
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, a);
+  gr.addColorStop(1, b);
+  g.fillStyle = gr;
+  g.fillRect(0, 0, w, h);
+};
+const glow = (g, x, y, r, c) => {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, c);
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr;
+  g.fillRect(x - r, y - r, r * 2, r * 2);
+};
+const motes = (n) => Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), r: rnd(0.6, 2.2), v: rnd(0.006, 0.03), w: rnd(0, 6) }));
+const drawMotes = (g, w, h, t, dt, arr, col) => {
+  g.fillStyle = col;
+  arr.forEach(m => {
+    m.y -= m.v * dt;
+    if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
+    g.globalAlpha = 0.35 + 0.35 * Math.sin(t * 1.4 + m.w);
+    g.beginPath();
+    g.arc((m.x + Math.sin(t * 0.5 + m.w) * 0.02) * w, m.y * h, m.r, 0, Math.PI * 2);
+    g.fill();
+  });
+  g.globalAlpha = 1;
+};
+
+scenes.hearts = {
+  init(s) { s.h = Array.from({ length: 24 }, () => ({ x: rnd(0.4, 1), y: Math.random(), z: rnd(6, 20), v: rnd(0.03, 0.08), w: rnd(0, 6) })); s.m = motes(26); },
+  draw(g, w, h, t, dt, s) {
+    bgGrad(g, w, h, '#2a0f14', '#120608');
+    glow(g, w * 0.78, h * 0.62, Math.max(w, h) * 0.6, 'rgba(214,92,96,' + (0.32 + 0.06 * Math.sin(t * 1.3)) + ')');
+    glow(g, w * 0.9, h * 0.2, Math.max(w, h) * 0.35, 'rgba(240,160,110,.18)');
+    drawMotes(g, w, h, t, dt, s.m, 'rgba(255,214,190,.9)');
+    s.h.forEach(o => {
+      o.y -= o.v * dt;
+      if (o.y < -0.1) { o.y = 1.1; o.x = rnd(0.4, 1); }
+      const a = Math.min(1, o.y * 2.2, (1.1 - o.y) * 3) * 0.7;
+      g.fillStyle = 'rgba(232,110,120,' + Math.max(0, a) + ')';
+      heartPath(g, (o.x + Math.sin(t * 0.9 + o.w) * 0.03) * w, o.y * h, o.z * (0.9 + 0.1 * Math.sin(t * 2 + o.w)));
+      g.fill();
+    });
+  }
+};
+
+scenes.sun = {
+  init(s) { s.m = motes(40); },
+  draw(g, w, h, t, dt, s) {
+    bgGrad(g, w, h, '#1c110b', '#7a4a28');
+    const rise = 0.5 + 0.5 * Math.sin(t * 0.25 - 1.2);
+    const sx = w * 0.78, sy = h * (0.95 - 0.5 * rise);
+    glow(g, sx, sy, Math.max(w, h) * (0.7 + 0.1 * rise), 'rgba(255,190,110,' + (0.35 + 0.25 * rise) + ')');
+    g.save();
+    g.translate(sx, sy);
+    g.rotate(t * 0.04);
+    for (let i = 0; i < 14; i++) {
+      g.rotate(Math.PI / 7);
+      const gr = g.createLinearGradient(0, 0, Math.max(w, h), 0);
+      gr.addColorStop(0, 'rgba(255,214,150,' + (0.1 + 0.08 * rise) + ')');
+      gr.addColorStop(1, 'rgba(255,214,150,0)');
+      g.fillStyle = gr;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(Math.max(w, h), -40);
+      g.lineTo(Math.max(w, h), 40);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+    g.fillStyle = '#ffe2ad';
+    g.beginPath();
+    g.arc(sx, sy, Math.min(w, h) * 0.07, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = 'rgba(20,10,5,.5)';
+    const px = w * 0.5, bar = Math.max(6, w * 0.012);
+    for (let i = 0; i < 3; i++) g.fillRect(px + i * w * 0.17, 0, bar, h);
+    g.fillRect(px - w * 0.1, h * 0.38, w, bar);
+    drawMotes(g, w, h, t, dt, s.m, 'rgba(255,230,180,.9)');
+  }
+};
+
+scenes.rain = {
+  init(s) { s.d = Array.from({ length: 110 }, () => ({ x: Math.random(), y: Math.random(), l: rnd(10, 26), v: rnd(0.7, 1.4) })); s.r = []; s.b = Array.from({ length: 12 }, () => ({ x: Math.random(), y: rnd(0.1, 0.7), z: rnd(14, 46), w: rnd(0, 6) })); },
+  draw(g, w, h, t, dt, s) {
+    bgGrad(g, w, h, '#0c1218', '#1d1812');
+    s.b.forEach(b => glow(g, b.x * w, b.y * h, b.z * 2, 'rgba(255,190,110,' + (0.16 + 0.08 * Math.sin(t + b.w)) + ')'));
+    g.strokeStyle = 'rgba(190,210,230,.4)';
+    g.lineWidth = 1;
+    s.d.forEach(d => {
+      d.y += d.v * dt;
+      if (d.y > 1) { d.y = -0.05; d.x = Math.random(); if (Math.random() < 0.3) s.r.push({ x: d.x, y: rnd(0.82, 0.98), a: 0 }); }
+      g.beginPath();
+      g.moveTo(d.x * w, d.y * h);
+      g.lineTo(d.x * w - 3, d.y * h + d.l);
+      g.stroke();
+    });
+    for (let i = s.r.length - 1; i >= 0; i--) {
+      const r = s.r[i];
+      r.a += dt * 1.2;
+      if (r.a > 1) { s.r.splice(i, 1); continue; }
+      g.strokeStyle = 'rgba(190,210,230,' + (0.5 * (1 - r.a)) + ')';
+      g.beginPath();
+      g.ellipse(r.x * w, r.y * h, r.a * 30, r.a * 8, 0, 0, Math.PI * 2);
+      g.stroke();
+    }
+  }
+};
+
+scenes.lamp = {
+  init(s) { s.m = motes(34); },
+  draw(g, w, h, t, dt, s) {
+    bgGrad(g, w, h, '#0d0805', '#17100a');
+    const lx = w * 0.82, ly = -h * 0.05, fl = 0.9 + 0.1 * Math.sin(t * 3) * Math.sin(t * 1.3);
+    const cone = g.createLinearGradient(lx, ly, lx - w * 0.2, h);
+    cone.addColorStop(0, 'rgba(255,214,140,' + 0.42 * fl + ')');
+    cone.addColorStop(1, 'rgba(255,214,140,0)');
+    g.fillStyle = cone;
+    g.beginPath();
+    g.moveTo(lx - 12, ly);
+    g.lineTo(lx + 12, ly);
+    g.lineTo(lx + w * 0.34, h);
+    g.lineTo(lx - w * 0.74, h);
+    g.closePath();
+    g.fill();
+    glow(g, lx, h * 0.05, Math.max(w, h) * 0.4, 'rgba(255,200,120,' + 0.3 * fl + ')');
+    g.fillStyle = 'rgba(243,231,214,.22)';
+    const bx = w * 0.12, bw = Math.min(w * 0.4, 360);
+    for (let i = 0; i < 6; i++) {
+      const prog = Math.min(1, Math.max(0, ((t * 0.18 + i * 0.12) % 1.6) / 0.8));
+      g.fillRect(bx, h * 0.64 + i * 14, bw * (0.55 + 0.4 * ((i * 37) % 10) / 10) * prog, 3);
+    }
+    drawMotes(g, w, h, t, dt, s.m, 'rgba(255,224,170,.9)');
+  }
+};
+
+scenes.bubbles = {
+  init(s) { s.b = Array.from({ length: 16 }, () => ({ x: Math.random(), y: Math.random(), z: rnd(24, 80), v: rnd(0.01, 0.035), w: rnd(0, 6) })); s.c = Array.from({ length: 5 }, (_, i) => ({ x: 0.52 + (i % 3) * 0.17, y: Math.random(), v: rnd(0.04, 0.07), l: rnd(70, 130), me: i % 2 })); },
+  draw(g, w, h, t, dt, s) {
+    bgGrad(g, w, h, '#1b120c', '#0f0a07');
+    s.b.forEach(b => {
+      b.y -= b.v * dt;
+      if (b.y < -0.2) b.y = 1.2;
+      glow(g, (b.x + Math.sin(t * 0.3 + b.w) * 0.03) * w, b.y * h, b.z, 'rgba(240,170,100,.16)');
+    });
+    s.c.forEach(c => {
+      c.y -= c.v * dt;
+      if (c.y < -0.2) { c.y = 1.15; c.l = rnd(70, 130); }
+      const x = c.x * w, y = c.y * h, bw = Math.min(c.l, w * 0.3), bh = 34;
+      g.fillStyle = c.me ? 'rgba(214,161,90,.8)' : 'rgba(243,231,214,.16)';
+      g.beginPath();
+      g.roundRect(x, y, bw, bh, 16);
+      g.fill();
+      g.fillStyle = c.me ? 'rgba(30,16,8,.8)' : 'rgba(243,231,214,.7)';
+      for (let i = 0; i < 3; i++) {
+        g.globalAlpha = 0.4 + 0.6 * Math.max(0, Math.sin(t * 4 - i * 0.9));
+        g.beginPath();
+        g.arc(x + bw / 2 + (i - 1) * 10, y + bh / 2, 3, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+    });
+  }
+};
+
+scenes.radar = {
+  init(s) { s.p = [[0.3, 0.35], [0.68, 0.3], [0.55, 0.72]]; },
+  draw(g, w, h, t, dt, s) {
+    const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2;
+    bgGrad(g, w, h, '#150d08', '#0b0604');
+    g.strokeStyle = 'rgba(214,161,90,.22)';
+    g.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) { g.beginPath(); g.arc(cx, cy, (R * i) / 4.2, 0, Math.PI * 2); g.stroke(); }
+    g.beginPath(); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.stroke();
+    const a = (t * 0.9) % (Math.PI * 2);
+    const sw = g.createConicGradient ? g.createConicGradient(a - 1.1, cx, cy) : null;
+    if (sw) {
+      sw.addColorStop(0, 'rgba(214,161,90,0)');
+      sw.addColorStop(0.17, 'rgba(214,161,90,.5)');
+      sw.addColorStop(0.18, 'rgba(214,161,90,0)');
+      g.fillStyle = sw;
+      g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+    }
+    s.p.forEach((p, i) => {
+      const x = p[0] * w, y = p[1] * h;
+      let d = (a - Math.atan2(y - cy, x - cx)) % (Math.PI * 2);
+      if (d < 0) d += Math.PI * 2;
+      const k = Math.max(0, 1 - d / 2.4);
+      g.fillStyle = 'rgba(240,197,138,' + (0.35 + 0.65 * k) + ')';
+      g.beginPath(); g.arc(x, y, 4 + 4 * k, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(240,197,138,' + 0.5 * k + ')';
+      g.beginPath(); g.arc(x, y, 8 + 22 * (1 - k), 0, Math.PI * 2); g.stroke();
+    });
+  }
+};
+
+scenes.footer = {
+  init(s) { s.e = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(1, 3), v: rnd(0.012, 0.05), w: rnd(0, 6) })); s.b = Array.from({ length: 7 }, () => ({ x: Math.random(), y: Math.random(), z: rnd(10, 18), r: rnd(0, 6), v: rnd(0.01, 0.03) })); },
+  draw(g, w, h, t, dt, s) {
+    glow(g, w * 0.5, h * 1.05, Math.max(w, h) * 0.75, 'rgba(214,120,50,' + (0.22 + 0.05 * Math.sin(t * 0.9)) + ')');
+    glow(g, w * 0.12, h * 0.1, Math.max(w, h) * 0.4, 'rgba(214,161,90,.1)');
+    s.b.forEach(b => {
+      b.y -= b.v * dt;
+      b.r += dt * 0.3;
+      if (b.y < -0.1) { b.y = 1.1; b.x = Math.random(); }
+      g.globalAlpha = 0.5;
+      bean2d(g, b.x * w, b.y * h, b.z, b.r, '#6b3a1c', '#24120a');
+      g.globalAlpha = 1;
+    });
+    g.fillStyle = 'rgba(240,197,138,.9)';
+    s.e.forEach(e => {
+      e.y -= e.v * dt;
+      if (e.y < -0.05) { e.y = 1.05; e.x = Math.random(); }
+      g.globalAlpha = Math.max(0, Math.min(1, e.y * 1.6)) * (0.4 + 0.4 * Math.sin(t * 2 + e.w));
+      g.beginPath();
+      g.arc((e.x + Math.sin(t * 0.6 + e.w) * 0.015) * w, e.y * h, e.r, 0, Math.PI * 2);
+      g.fill();
+    });
+    g.globalAlpha = 1;
+  }
+};
+
 scenes.roast = {
   init(s) {},
   draw(g, w, h, t, dt, s) {
-    const pad = w * 0.1;
-    const gw = w - pad * 2, gh = h * 0.55, gx = pad, gy = h * 0.2;
-    g.strokeStyle = 'rgba(243,231,214,.12)';
+    bgGrad(g, w, h, '#1b110a', '#0e0805');
+    const pad = w * 0.09, gx = pad, gy = h * 0.24, gw = w - pad * 2, gh = h * 0.56;
+    g.strokeStyle = 'rgba(243,231,214,.08)';
     g.lineWidth = 1;
-    for (let i = 0; i <= 4; i++) {
-      g.beginPath();
-      g.moveTo(gx, gy + (gh * i) / 4);
-      g.lineTo(gx + gw, gy + (gh * i) / 4);
-      g.stroke();
-    }
-    const curve = u => 1 - (0.78 * Math.exp(-u * 5.5) + 0.0) - 0.22 * (1 - u) * 0 - 0.0 + (u > 0.7 ? (u - 0.7) * 0.1 : 0);
-    const prog = ((t * 0.12) % 1.25);
-    const lim = clamp(prog / 1.0);
-    g.strokeStyle = '#d6a15a';
+    for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(gx, gy + (gh * i) / 4); g.lineTo(gx + gw, gy + (gh * i) / 4); g.stroke(); }
+    const curve = u => 1 - 0.8 * Math.exp(-u * 4.6) - 0.05 * (1 - u);
+    const prog = (t * 0.1) % 1.35;
+    const lim = clamp(prog);
+    const stages = [[0.18, 'Dry'], [0.45, 'Maillard'], [0.72, 'First crack'], [0.92, 'Develop']];
+    stages.forEach(st => {
+      const x = gx + gw * st[0];
+      g.strokeStyle = 'rgba(214,161,90,' + (lim > st[0] ? 0.35 : 0.1) + ')';
+      g.setLineDash([3, 5]);
+      g.beginPath(); g.moveTo(x, gy - 6); g.lineTo(x, gy + gh); g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = lim > st[0] ? '#f0c58a' : 'rgba(185,165,143,.55)';
+      g.font = '500 ' + Math.max(9, Math.round(w * 0.024)) + 'px Inter, sans-serif';
+      g.textAlign = 'center';
+      g.fillText(st[1].toUpperCase(), x, gy + gh + h * 0.07);
+    });
+    g.textAlign = 'left';
+    const N = 120;
+    const pts = [];
+    for (let i = 0; i <= N; i++) { const u = (i / N) * lim; pts.push([gx + gw * u, gy + gh * (1 - curve(u))]); }
+    const fill = g.createLinearGradient(0, gy, 0, gy + gh);
+    fill.addColorStop(0, 'rgba(214,161,90,.35)');
+    fill.addColorStop(1, 'rgba(214,161,90,0)');
+    g.fillStyle = fill;
+    g.beginPath();
+    g.moveTo(pts[0][0], gy + gh);
+    pts.forEach(p => g.lineTo(p[0], p[1]));
+    g.lineTo(pts[N][0], gy + gh);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = '#f0c58a';
     g.lineWidth = 3;
     g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.shadowColor = 'rgba(240,197,138,.8)';
+    g.shadowBlur = 14;
     g.beginPath();
-    for (let i = 0; i <= 120; i++) {
-      const u = (i / 120) * lim;
-      const x = gx + gw * u, y = gy + gh * (1 - curve(u));
-      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
-    }
+    pts.forEach((p, i) => { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
     g.stroke();
-    const ex = gx + gw * lim, ey = gy + gh * (1 - curve(lim));
-    g.fillStyle = '#f0c58a';
-    g.shadowColor = 'rgba(240,197,138,.9)';
-    g.shadowBlur = 16;
-    g.beginPath();
-    g.arc(ex, ey, 6, 0, Math.PI * 2);
-    g.fill();
+    const ex = pts[N][0], ey = pts[N][1];
+    g.fillStyle = '#fff3dc';
+    g.beginPath(); g.arc(ex, ey, 6, 0, Math.PI * 2); g.fill();
     g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(255,243,220,' + 0.5 * (1 - ((t * 1.2) % 1)) + ')';
+    g.lineWidth = 1.5;
+    g.beginPath(); g.arc(ex, ey, 6 + 20 * ((t * 1.2) % 1), 0, Math.PI * 2); g.stroke();
     const temp = Math.round(lerp(90, 215, lim));
     g.fillStyle = '#f3e7d6';
-    g.font = '300 ' + Math.round(w * 0.11) + 'px Fraunces, serif';
-    g.fillText(temp + '°C', gx, h * 0.14);
+    g.font = '300 ' + Math.round(w * 0.12) + 'px Fraunces, serif';
+    g.fillText(temp + '°C', gx, h * 0.15);
     g.fillStyle = '#b9a58f';
-    g.font = '400 ' + Math.round(w * 0.032) + 'px Inter, sans-serif';
-    const label = lim < 0.35 ? 'Drying' : lim < 0.7 ? 'Browning' : lim < 0.95 ? 'First crack' : 'Development';
-    g.fillText(label.toUpperCase(), gx, h * 0.84);
+    g.font = '400 ' + Math.round(w * 0.028) + 'px Inter, sans-serif';
+    g.fillText('ROAST CURVE · LIVE', gx, h * 0.2);
   }
 };
 
 const sceneEls = [...document.querySelectorAll('canvas[data-scene]')].map(el => {
   const def = scenes[el.dataset.scene];
-  const st = { visible: false, w: 1, h: 1, boost: 1, ctx: el.getContext('2d'), el, def, s: {} };
+  const st = { host: el.parentElement.closest('.stack-item,.menu-row,.band,.card') || el.parentElement, visible: false, w: 1, h: 1, boost: 1, ctx: el.getContext('2d'), el, def, s: {} };
   def.init(st.s, 1, 1);
   new IntersectionObserver(es => { st.visible = es[0].isIntersecting; }, { rootMargin: '80px' }).observe(el);
   const fit = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     st.w = el.clientWidth || 1;
     st.h = el.clientHeight || 1;
     el.width = Math.round(st.w * dpr);
@@ -1258,11 +1707,47 @@ const sceneEls = [...document.querySelectorAll('canvas[data-scene]')].map(el => 
   };
   fit();
   new ResizeObserver(fit).observe(el);
-  const host = el.parentElement.closest('.card') || el.parentElement;
+  const host = el.parentElement.closest('.stack-item,.menu-row,.band,.card') || el.parentElement;
   host.addEventListener('mouseenter', () => { st.boost = 2.2; });
   host.addEventListener('mouseleave', () => { st.boost = 1; });
   return st;
 });
+
+
+const parEls = [...document.querySelectorAll('[data-par]')];
+const vh0 = () => window.innerHeight;
+let parTick = false;
+function parUpdate() {
+  parTick = false;
+  const vh = vh0();
+  parEls.forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < -vh * 0.2 && !el.classList.contains('stack-item')) { el.style.setProperty('--p', 1); return; }
+    if (r.top > vh * 1.2) { el.style.setProperty('--p', 0); return; }
+    let p;
+    if (el.classList.contains('stack-item')) {
+      p = clamp(1 - r.top / (vh * 0.75));
+      const nx = el.nextElementSibling;
+      let cv = 0;
+      if (nx && nx.classList.contains('stack-item')) cv = clamp(1 - nx.getBoundingClientRect().top / vh);
+      el.style.setProperty('--s', cv.toFixed(3));
+      el.dataset.cov = cv > 0.98 ? '1' : '0';
+    } else if (el.classList.contains('timeline')) p = clamp((vh * 0.7 - r.top) / Math.max(1, r.height));
+    else if (el.classList.contains('band')) p = clamp((vh - r.top) / (vh * 0.7));
+    else if (el.classList.contains('statement-line') || el.classList.contains('line')) p = clamp((vh * 0.9 - r.top) / (vh * 0.5));
+    else p = clamp((vh * 0.92 - r.top) / (vh * 0.4));
+    el.style.setProperty('--p', p.toFixed(3));
+  });
+}
+const parQueue = () => { if (!parTick) { parTick = true; requestAnimationFrame(parUpdate); } };
+if (reduced) parEls.forEach(el => el.style.setProperty('--p', 1));
+else {
+  addEventListener('scroll', parQueue, { passive: true });
+  addEventListener('resize', parQueue);
+  parUpdate();
+}
+const yr = document.getElementById('year');
+if (yr) yr.textContent = new Date().getFullYear();
 
 let last = performance.now();
 let time = 0;
@@ -1278,7 +1763,7 @@ function frame(now) {
     renderer.render(scene, camera);
   }
   sceneEls.forEach(st => {
-    if (!st.visible) return;
+    if (!st.visible || st.host.dataset.cov === '1') return;
     st.ctx.clearRect(0, 0, st.w, st.h);
     st.def.draw(st.ctx, st.w, st.h, time * st.boost, dt * st.boost, st.s);
   });
