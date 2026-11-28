@@ -356,7 +356,7 @@ html.grab,html.grab *{cursor:grabbing!important}
 </header>
 
 <div class="drag-hint" id="dragHint">Drag to turn the cup</div>
-<div class="snd-hint" id="sndHint">Tap anywhere for sound</div>
+<div class="snd-hint" id="sndHint">Tap to start the sound</div>
 
 <canvas id="scene"></canvas>
 
@@ -1985,7 +1985,7 @@ if (yr) yr.textContent = new Date().getFullYear();
 const Snd = (() => {
   const AC = window.AudioContext || window.webkitAudioContext;
   const btn = document.getElementById('snd'), hint = document.getElementById('sndHint'), label = btn.querySelector('em');
-  let ctx = null, master = null, noise = null, enabled = true, unlocked = false, chimed = false, prev = 0, act = 0, clinkAt = 0;
+  let blockedShow = false, ctx = null, master = null, noise = null, enabled = true, unlocked = false, chimed = false, prev = 0, act = 0, clinkAt = 0;
   const L = {};
   try { if (localStorage.getItem('se-sound') === 'off') enabled = false; } catch (e) {}
   const paint = () => {
@@ -1995,7 +1995,7 @@ const Snd = (() => {
     btn.setAttribute('aria-pressed', String(enabled));
     btn.setAttribute('aria-label', enabled ? 'Mute sound' : 'Unmute sound');
     btn.title = enabled ? 'Mute sound' : 'Unmute sound';
-    hint.classList.remove('show');
+    hint.classList.toggle('show', enabled && !unlocked && blockedShow);
   };
   const src = () => {
     const n = ctx.createBufferSource();
@@ -2119,6 +2119,7 @@ const Snd = (() => {
     if (document.hidden) ctx.suspend(); else if (enabled && unlocked) ctx.resume().catch(() => {});
   });
   paint();
+  setTimeout(() => { blockedShow = true; paint(); }, 1600);
   if (enabled && AC) {
     try {
       build();
