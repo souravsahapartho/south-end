@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23e8c68f'/><stop offset='1' stop-color='%23b8864a'/></linearGradient></defs><rect width='64' height='64' rx='15' fill='%23120a06'/><path d='M16 27h28v10a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z' fill='url(%23g)'/><path d='M44 30h3a5 5 0 0 1 0 10h-4' fill='none' stroke='%23e8c68f' stroke-width='3.5' stroke-linecap='round'/><path d='M24 21c-2-3 2-5 0-8M32 21c-2-3 2-5 0-8M40 21c-2-3 2-5 0-8' fill='none' stroke='%23f3e7d6' stroke-width='2.6' stroke-linecap='round' opacity='.85'/></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23e8c68f'/><stop offset='1' stop-color='%23b8864a'/></linearGradient></defs><rect width='64' height='64' rx='15' fill='%23120a06'/><path d='M16 27h28v10a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z' fill='url(%23g)'/><path d='M44 30h3a5 5 0 0 1 0 10h-4' fill='none' stroke='%23e8c68f' stroke-width='3.5' stroke-linecap='round'/><path d='M24 21c-2-3 2-5 0-8M32 21c-2-3 2-5 0-8M40 21c-2-3 2-5 0-8' fill='none' stroke='%23f3e7d6' stroke-width='2.6' stroke-linecap='round' opacity='.85'/></svg>">
@@ -533,7 +536,8 @@ loaderBar.style.width = '35%';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-let pr = Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.5 : 2);
+const LOW = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+let pr = Math.min(window.devicePixelRatio, LOW ? 1.25 : window.innerWidth < 700 ? 1.5 : 2);
 renderer.setPixelRatio(pr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
@@ -625,7 +629,10 @@ const hGeo = new THREE.TubeGeometry(handleCurve, hSeg, 0.075, hRad, false);
   }
   hGeo.computeVertexNormals();
 }
-cup.add(new THREE.Mesh(hGeo, ceramic));
+const handleG = new THREE.Group();
+handleG.rotation.y = -Math.PI / 2;
+handleG.add(new THREE.Mesh(hGeo, ceramic));
+cup.add(handleG);
 
 const bandMid = new THREE.Mesh(new THREE.TorusGeometry(1.364, 0.005, 8, 128), gold);
 bandMid.rotation.x = Math.PI / 2;
@@ -1134,11 +1141,42 @@ const fd = Array.from({ length: FORM }, (_, i) => {
     s: 0.85 + Math.random() * 0.4, rx: Math.random() * 6, ry: Math.random() * 6
   };
 });
-const FALL = 14;
+const FALL = 14, CRB = 16;
 const fallMesh = new THREE.InstancedMesh(beanGeo, formMat, FALL);
 fallMesh.frustumCulled = false;
 rig.add(fallMesh);
-const fl = Array.from({ length: FALL }, (_, i) => ({ x: (Math.random() - 0.5) * 0.9, z: (Math.random() - 0.5) * 0.9, t0: 3.5 + i * 0.13, rx: Math.random() * 6, ry: Math.random() * 6 }));
+const fl = Array.from({ length: FALL }, (_, i) => ({ x: (Math.random() - 0.5) * 0.9, z: (Math.random() - 0.5) * 0.9, t0: 3.0 + i * 0.1, rx: Math.random() * 6, ry: Math.random() * 6 }));
+const crGeo = new THREE.BufferGeometry();
+crGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(FALL * CRB * 3), 3));
+const crMat = new THREE.PointsMaterial({ color: 0x5a3217, size: 0.075, transparent: true, opacity: 0.95, depthWrite: false, sizeAttenuation: true });
+const crumbs = new THREE.Points(crGeo, crMat);
+crumbs.frustumCulled = false;
+rig.add(crumbs);
+const cs = Array.from({ length: FALL * CRB }, () => ({ vx: (Math.random() - 0.5) * 0.7, vz: (Math.random() - 0.5) * 0.7, vy: Math.random() * 0.9 - 0.2, dl: Math.random() * 0.12 }));
+const pitProf = [[0, 0.3], [0.1, 0.58], [0.45, 0.7], [0.85, 0.74], [1.25, 0.7], [1.4, 0.68]];
+const pitRad = h => {
+  for (let i = 0; i < pitProf.length - 1; i++) {
+    const a = pitProf[i], b = pitProf[i + 1];
+    if (h <= b[0]) return a[1] + (b[1] - a[1]) * (h - a[0]) / (b[0] - a[0]);
+  }
+  return 0.68;
+};
+function pitClear(px, py, th) {
+  const c = Math.cos(th), sn = Math.sin(th);
+  const bx = px + 1.1 * c + 1.46 * sn, by = py + 1.1 * sn - 1.46 * c, dx = -sn, dy = c;
+  let m = 9;
+  for (let k = 0; k < 60; k++) {
+    const f = k * 0.10472;
+    const vx = 1.43 * Math.cos(f) - bx, vy = 1.64 - by, vz = 1.43 * Math.sin(f);
+    const h = vx * dx + vy * dy;
+    if (h < -0.1 || h > 1.5) continue;
+    const hh = Math.max(0, Math.min(1.4, h));
+    const d = Math.hypot(vx - h * dx, vy - h * dy, vz);
+    m = Math.min(m, d - pitRad(hh) - (hh > 1 ? 0.14 : 0));
+  }
+  return m;
+}
+let pitLift = 0;
 let introMode = null;
 const idm = new THREE.Object3D();
 function introTick(t, p) {
@@ -1148,6 +1186,7 @@ function introTick(t, p) {
     if (formMesh.visible) {
       formMesh.visible = false;
       fallMesh.visible = false;
+      crumbs.visible = false;
       ceramic.opacity = 1; gold.opacity = 1;
       ceramic.transparent = false; gold.transparent = false;
       ceramic.needsUpdate = true; gold.needsUpdate = true;
@@ -1175,14 +1214,27 @@ function introTick(t, p) {
   formMesh.instanceMatrix.needsUpdate = true;
   for (let i = 0; i < FALL; i++) {
     const d = fl[i];
-    const u = clamp((t - d.t0) / 0.9);
-    idm.position.set(d.x, lerp(6.8, 1.0, u * u), d.z);
+    const u = clamp((t - d.t0) / 0.6);
+    const brk = seg(t, d.t0 + 0.6, d.t0 + 0.74);
+    const sh = u >= 1 && brk < 1 ? Math.sin(t * 120) * 0.035 : 0;
+    idm.position.set(d.x + sh, lerp(6.8, 3.4, u * u), d.z);
     idm.rotation.set(d.rx + t * 4, d.ry + t * 3, 0);
-    idm.scale.setScalar(u > 0 && u < 1 ? 0.95 * (u > 0.85 ? (1 - u) * 6.6 : 1) : 0.0001);
+    idm.scale.setScalar(u > 0 && brk < 1 ? 0.95 * (1 - brk) : 0.0001);
     idm.updateMatrix();
     fallMesh.setMatrixAt(i, idm.matrix);
+    for (let j = 0; j < CRB; j++) {
+      const k = i * CRB + j, c = cs[k];
+      const ct = t - (d.t0 + 0.62) - c.dl;
+      if (ct <= 0 || ct > 1.6) { crGeo.attributes.position.setXYZ(k, 0, -50, 0); continue; }
+      const w = Math.min(ct, 0.9);
+      let y = 3.4 + c.vy * ct - 3.5 * ct * ct;
+      if (y < 0.38) y = 0.38 + Math.sin(k * 7) * 0.01;
+      crGeo.attributes.position.setXYZ(k, d.x + c.vx * w, y, d.z + c.vz * w);
+    }
   }
   fallMesh.instanceMatrix.needsUpdate = true;
+  crGeo.attributes.position.needsUpdate = true;
+  crMat.opacity = 0.95 * (1 - seg(t, 5.0, 5.9));
 }
 function update(p, t) {
   introTick(t, p);
@@ -1265,6 +1317,13 @@ function update(p, t) {
   pitcher.visible = pitIn > 0.01;
   pitcher.position.set(0.4 + wig + (1 - pitIn) * 3, lerp(2.35, 2.5, dip) + (1 - pitIn) * 1.4, 0);
   pitcher.rotation.z = Math.max(th1, th2);
+  if (pitcher.visible) {
+    const by0 = pitcher.position.y;
+    let lift = 0;
+    while (lift < 3 && pitClear(pitcher.position.x, by0 + lift, pitcher.rotation.z) < 0.06) lift += 0.04;
+    pitLift = lift > pitLift ? lift : pitLift + (lift - pitLift) * 0.12;
+    pitcher.position.y = by0 + pitLift;
+  } else pitLift = 0;
   const inA = p < 0.7;
   const mf = inA ? seg(p, 0.495, 0.515) : seg(p, 0.825, 0.845);
   const mt = inA ? seg(p, 0.595, 0.615) : seg(p, 0.915, 0.935);
@@ -1955,6 +2014,7 @@ const Snd = (() => {
     mlg.gain.value = 140;
     mlfo.connect(mlg);
     mlg.connect(L.milk.nodes[1].frequency);
+    L.pour = layer(filt('highpass', 700, 0.5), filt('lowpass', 6200, 0.5));
     L.steam = layer(filt('highpass', 5200, 0.7));
     L.stir = layer(filt('lowpass', 650, 0.6));
     L.swirl = layer(filt('bandpass', 520, 0.8));
@@ -2031,7 +2091,17 @@ const Snd = (() => {
     set(L.motor, 0.16 * wg * a);
     set(L.esp, 0.2 * we * a);
     set(L.pump, 0.05 * we * a);
-    set(L.milk, 0.34 * wm * a);
+    set(L.milk, 0.3 * wm * a);
+    set(L.pour, (0.16 * wm + 0.07 * we) * a);
+    const fill = p < 0.7 ? seg(p, 0.495, 0.615) : seg(p, 0.825, 0.935);
+    for (let i = rate(34 * wm * a, dt); i > 0; i--) {
+      const f0 = 240 + fill * 640;
+      const f1 = f0 * (0.8 + Math.random() * 0.9);
+      tone(f1, f1 * (1.5 + Math.random() * 0.8), 0.022 + Math.random() * 0.03, 0.05 + Math.random() * 0.05);
+    }
+    for (let i = rate(4 * wm * a, dt); i > 0; i--) tone(150 + Math.random() * 90, 95, 0.06, 0.13);
+    for (let i = rate(14 * wm * a, dt); i > 0; i--) pop(3000 + Math.random() * 3000, 1.4, 0.05, 0.03);
+    for (let i = rate(16 * we * a, dt); i > 0; i--) tone(700 + Math.random() * 700, 1300 + Math.random() * 700, 0.018, 0.06);
     set(L.steam, 0.1 * ws * Math.max(a, 0.5));
     set(L.stir, 0.07 * wt * a);
     set(L.swirl, 0.1 * iw);
@@ -2133,12 +2203,12 @@ function frameBody(now) {
   });
   fpsAcc += dt;
   fpsN++;
-  if (fpsN >= 45) {
+  if (fpsN >= 30) {
     const avg = fpsAcc / fpsN;
     fpsAcc = 0;
     fpsN = 0;
-    if (time > 3 && avg > 0.028 && pr > 1) {
-      pr = Math.max(1, pr - 0.25);
+    if (time > 2 && avg > 0.026 && pr > 0.8) {
+      pr = Math.max(0.8, pr - 0.2);
       renderer.setPixelRatio(pr);
       renderer.setSize(window.innerWidth, window.innerHeight, false);
     }
