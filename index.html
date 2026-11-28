@@ -264,6 +264,8 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
 .snd .eq{display:flex;align-items:flex-end;gap:2px;height:14px}
 .snd .eq i{width:2.5px;height:3px;background:var(--gold);border-radius:2px}
 .snd.live .eq i{animation:eq 1s ease-in-out infinite}
+.snd.wait{animation:sndwait 1.8s ease-in-out infinite}
+@keyframes sndwait{0%,100%{box-shadow:0 0 0 0 rgba(214,161,90,.0)}50%{box-shadow:0 0 0 6px rgba(214,161,90,.18)}}
 .snd.live .eq i:nth-child(2){animation-delay:-.3s}
 .snd.live .eq i:nth-child(3){animation-delay:-.6s}
 .snd.live .eq i:nth-child(4){animation-delay:-.15s}
@@ -273,7 +275,7 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
 .snd-hint.show{opacity:1;transform:none;animation:hint 2s ease-in-out infinite alternate}
 @keyframes hint{to{opacity:.55}}
 @media (max-width:860px),(max-aspect-ratio:17/20){.snd{margin-left:auto;margin-right:4px;padding:0 11px}.snd em{display:none}}
-@media (prefers-reduced-motion:reduce){.snd.live .eq i,.snd-hint.show{animation:none}}
+@media (prefers-reduced-motion:reduce){.snd.live .eq i,.snd-hint.show,.snd.wait{animation:none}}
 @media (max-height:640px){.stack-item .lvl{display:none}.stack-item .chips em{font-size:12px;padding:5px 11px}.stack-item .inner{padding-top:64px}.statement .line{font-size:clamp(34px,min(8.2vw,15vh),132px)}}
 @media (max-height:520px){.stack-item p{display:none}.stack-item .chips{display:none}}
 .dev{text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s}
@@ -1989,6 +1991,7 @@ const Snd = (() => {
   const paint = () => {
     btn.classList.toggle('on', enabled);
     btn.classList.toggle('live', enabled && unlocked);
+    btn.classList.toggle('wait', enabled && !unlocked);
     btn.setAttribute('aria-pressed', String(enabled));
     btn.setAttribute('aria-label', enabled ? 'Mute sound' : 'Unmute sound');
     btn.title = enabled ? 'Mute sound' : 'Unmute sound';
@@ -2110,7 +2113,7 @@ const Snd = (() => {
     }
   }
   btn.addEventListener('click', toggle);
-  ['pointerdown', 'pointerup', 'mousedown', 'click', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, e => { if (enabled && (!unlocked || (ctx && ctx.state !== 'running')) && !(e.target.closest && e.target.closest('#snd'))) { unlocked = false; unlock(); } }, { passive: true, capture: true }));
+  ['pointerdown', 'pointerup', 'mousedown', 'click', 'touchstart', 'touchend', 'keydown', 'wheel'].forEach(ev => window.addEventListener(ev, e => { if (enabled && (!unlocked || (ctx && ctx.state !== 'running')) && !(e.target.closest && e.target.closest('#snd'))) { unlocked = false; unlock(); } }, { passive: true, capture: true }));
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
     if (document.hidden) ctx.suspend(); else if (enabled && unlocked) ctx.resume().catch(() => {});
