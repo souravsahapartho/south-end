@@ -3,6 +3,1072 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>South End Coffee Roasters — From bean to cup</title>
+<meta name="description" content="Small-batch roasted coffee, single-origin beans and fresh bakes. Scroll to watch a cappuccino being made, bean to latte art.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120a06;
+  --bg-2:#1b100a;
+  --card:#22150d;
+  --cream:#f3e7d6;
+  --muted:#b9a58f;
+  --gold:#d6a15a;
+  --gold-2:#f0c58a;
+  --line:rgba(243,231,214,.12);
+  --pad:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--cream);font-family:Inter,system-ui,sans-serif;font-weight:300;line-height:1.6;overflow-x:hidden}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;line-height:1.05;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}
+canvas{display:block}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-2));z-index:60}
+.loader{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .8s ease,visibility .8s}
+.loader.done{opacity:0;visibility:hidden}
+.loader-inner{text-align:center}
+.loader-mark{font-family:Fraunces,serif;font-size:clamp(28px,6vw,44px);letter-spacing:.02em}
+.loader-bar{width:min(220px,50vw);height:2px;background:var(--line);margin:22px auto 0;overflow:hidden;border-radius:2px}
+.loader-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s ease}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:18px var(--pad);transition:background .4s ease,backdrop-filter .4s ease}
+header.solid{background:rgba(18,10,6,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.brand{font-family:Fraunces,serif;font-size:20px;letter-spacing:.01em}
+.brand span{color:var(--gold)}
+nav{display:flex;gap:30px;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+nav a{color:var(--muted);transition:color .25s}
+nav a:hover{color:var(--cream)}
+.burger{display:none;background:none;border:0;color:var(--cream);width:40px;height:40px;position:relative;cursor:pointer}
+.burger i,.burger i::before{content:"";position:absolute;left:9px;right:9px;height:1.5px;background:currentColor;transition:transform .3s}
+.burger i{top:16px}
+.burger i::before{top:7px;left:0;right:0}
+.burger.open i{transform:translateY(3.5px) rotate(45deg)}
+.burger.open i::before{transform:translateY(-7px) rotate(-90deg)}
+#story{position:relative;height:820vh;z-index:1}
+.chapter{--base:-50%;--o:0px;position:fixed;left:var(--pad);top:50%;width:min(470px,40vw);z-index:5;pointer-events:none;opacity:0;visibility:hidden;will-change:opacity,transform;transform:translateY(calc(var(--base) + var(--o)))}
+.chapter .kicker{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:block}
+.chapter h2,.chapter h1{font-size:clamp(38px,5vw,76px);margin-bottom:18px}
+.chapter p{color:var(--muted);font-size:clamp(15px,1.4vw,18px);max-width:420px}
+.hero-cta{display:inline-flex;gap:12px;margin-top:28px;pointer-events:auto;flex-wrap:wrap}
+.btn{display:inline-block;padding:14px 26px;border-radius:999px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;transition:transform .3s,background .3s,color .3s,border-color .3s}
+.btn.primary{background:var(--gold);color:#1a0f08}
+.btn.primary:hover{background:var(--gold-2);transform:translateY(-2px)}
+.btn.ghost{border:1px solid var(--line);color:var(--cream)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.meter{position:fixed;right:calc(var(--pad) * .5);top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:14px;opacity:0;transition:opacity .4s}
+.meter.show{opacity:1}
+.meter b{display:block;width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .3s,transform .3s}
+.meter b.on{background:var(--gold);transform:scale(1.7)}
+.cue{position:fixed;left:var(--pad);bottom:26px;z-index:6;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:14px;transition:opacity .4s;pointer-events:none}
+.cue i{width:38px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);animation:slide 2s ease-in-out infinite;transform-origin:left}
+@keyframes slide{0%{transform:scaleX(0)}60%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+main{position:relative;z-index:2;background:var(--bg)}
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;background:var(--bg-2)}
+.marquee div{display:flex;gap:48px;white-space:nowrap;width:max-content;animation:run 38s linear infinite;font-family:Fraunces,serif;font-size:clamp(20px,3vw,34px);color:var(--muted)}
+.marquee b{color:var(--gold);font-weight:300}
+@keyframes run{to{transform:translateX(-50%)}}
+section.block{padding:clamp(80px,12vw,160px) var(--pad)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:clamp(36px,5vw,64px);flex-wrap:wrap}
+.sec-head h2{font-size:clamp(34px,5vw,68px);max-width:12ch}
+.sec-head p{color:var(--muted);max-width:380px}
+.eyebrow{display:block;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:transform .5s cubic-bezier(.2,.7,.2,1),border-color .4s,box-shadow .5s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-6px);border-color:rgba(214,161,90,.5);box-shadow:0 24px 50px rgba(0,0,0,.4)}
+.thumb{aspect-ratio:4/3;position:relative;overflow:hidden}
+.thumb canvas{position:absolute;inset:0;width:100%;height:100%}
+.thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12),transparent 55%);pointer-events:none;z-index:1}
+.t1{background:radial-gradient(circle at 70% 80%,#6b3a1c,transparent 60%),linear-gradient(135deg,#3b2012,#1a0e07)}
+.t2{background:radial-gradient(circle at 20% 80%,#8a6a3b,transparent 60%),linear-gradient(135deg,#4a3a24,#1f1810)}
+.t3{background:radial-gradient(circle at 80% 20%,#5a2a14,transparent 55%),linear-gradient(135deg,#220f08,#0e0604)}
+.t4{background:radial-gradient(circle at 50% 90%,#23304d,transparent 60%),linear-gradient(160deg,#141c33,#0b0f1c)}
+.t5{background:radial-gradient(circle at 25% 25%,#c58b4c,transparent 55%),linear-gradient(135deg,#5a371d,#22130a)}
+.t6{background:radial-gradient(circle at 75% 75%,#7a4a2a,transparent 55%),linear-gradient(135deg,#3a2314,#170d07)}
+.t7{background:radial-gradient(circle at 30% 70%,#b78a5a,transparent 55%),linear-gradient(135deg,#4d3a29,#1d1510)}
+.t8{background:radial-gradient(circle at 70% 30%,#b99a6a,transparent 55%),linear-gradient(135deg,#443626,#1a1410)}
+.thumb span{position:absolute;left:18px;bottom:16px;z-index:2;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--cream);background:rgba(18,10,6,.55);backdrop-filter:blur(6px);padding:6px 12px;border-radius:999px}
+.card-body{padding:22px 22px 26px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:24px}
+.card p{color:var(--muted);font-size:15px}
+.notes{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.notes em{font-style:normal;font-size:12px;color:var(--gold-2);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.split{display:grid;gap:clamp(30px,6vw,90px);grid-template-columns:1fr 1fr;align-items:center}
+.split h2{font-size:clamp(34px,5vw,64px);margin-bottom:22px}
+.split p{color:var(--muted);margin-bottom:16px;max-width:520px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.stats b{font-family:Fraunces,serif;font-size:clamp(30px,4vw,48px);font-weight:500;color:var(--gold);display:block;line-height:1}
+.stats span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.visual{aspect-ratio:1/1.05;border-radius:28px;background:radial-gradient(circle at 35% 25%,#5a3318,transparent 60%),linear-gradient(160deg,#2c1a0f,#140b06);border:1px solid var(--line);position:relative;overflow:hidden}
+.visual canvas{position:absolute;inset:0;width:100%;height:100%}
+.steps{display:grid;gap:0;margin-top:10px}
+.step{display:grid;grid-template-columns:70px 1fr;gap:18px;padding:26px 0;border-top:1px solid var(--line)}
+.step:last-child{border-bottom:1px solid var(--line)}
+.step b{font-family:Fraunces,serif;font-size:30px;color:var(--gold);font-weight:300}
+.step h3{font-size:24px;margin-bottom:6px}
+.step p{color:var(--muted);font-size:15px}
+.visit{background:var(--bg-2);border-top:1px solid var(--line)}
+.loc{padding:26px;border:1px solid var(--line);border-radius:22px;background:var(--card);display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.loc::before{content:"";position:absolute;right:26px;top:28px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(214,161,90,.6);animation:ping 2.4s ease-out infinite}
+@keyframes ping{to{box-shadow:0 0 0 22px rgba(214,161,90,0)}}
+.loc h3{font-size:24px}
+.loc p{color:var(--muted);font-size:15px}
+.loc small{color:var(--gold-2);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-top:8px}
+form.news{display:flex;gap:10px;margin-top:28px;max-width:460px}
+form.news input{flex:1;min-width:0;background:transparent;border:1px solid var(--line);border-radius:999px;padding:14px 20px;color:var(--cream);font:inherit;outline:none;transition:border-color .3s}
+form.news input:focus{border-color:var(--gold)}
+form.news button{border:0;cursor:pointer;font:inherit}
+footer{position:relative;z-index:2;background:#0c0603;padding:70px var(--pad) 36px;overflow:hidden;border-top:1px solid var(--line)}
+footer .mark{font-family:Fraunces,serif;font-size:clamp(60px,17vw,260px);line-height:.9;letter-spacing:-.03em;background:linear-gradient(100deg,#3a2314 20%,var(--gold) 50%,#3a2314 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s ease-in-out infinite alternate;margin-bottom:34px}
+@keyframes shine{to{background-position:100% 0}}
+footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+[data-reveal]{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+[data-reveal].in{opacity:1;transform:none}
+@media (max-width:860px){
+  nav{position:fixed;inset:0 0 auto 0;top:0;padding:90px var(--pad) 36px;background:rgba(18,10,6,.96);flex-direction:column;gap:22px;font-size:15px;transform:translateY(-100%);transition:transform .5s cubic-bezier(.2,.7,.2,1);z-index:-1}
+  nav.open{transform:none}
+  .burger{display:block}
+  .chapter{--base:0px;top:auto;bottom:0;left:0;right:0;width:auto;padding:70px var(--pad) 7vh;background:linear-gradient(180deg,rgba(18,10,6,0),rgba(18,10,6,.88) 45%)}
+  .chapter h2,.chapter h1{font-size:clamp(30px,8.4vw,46px);margin-bottom:12px}
+  .chapter p{max-width:none;font-size:15px}
+  .hero-cta{margin-top:18px}
+  .meter{display:none}
+  .cue{display:none}
+  .split{grid-template-columns:1fr}
+  .stats{gap:10px}
+  #story{height:700vh}
+}
+@media (max-width:480px){
+  form.news{flex-direction:column}
+  .step{grid-template-columns:48px 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  [data-reveal]{transition:none;opacity:1;transform:none}
+  .cue i,.loc::before,.marquee div,footer .mark{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="loader" id="loader"><div class="loader-inner"><div class="loader-mark">South End</div><div class="loader-bar"><i id="loaderBar"></i></div></div></div>
+
+<header id="top">
+  <a class="brand" href="#">South End<span>.</span></a>
+  <nav id="nav">
+    <a href="#beans">Beans</a>
+    <a href="#bakery">Bakery</a>
+    <a href="#craft">Craft</a>
+    <a href="#visit">Visit</a>
+  </nav>
+  <button class="burger" id="burger" aria-label="Menu"><i></i></button>
+</header>
+
+<canvas id="scene"></canvas>
+
+<section id="story">
+  <div class="chapter">
+    <span class="kicker">South End Coffee Roasters</span>
+    <h1>Made slowly. Poured beautifully.</h1>
+    <p>Small-batch roasting, fresh bakes and one very good cappuccino. Scroll and we'll make it together.</p>
+    <div class="hero-cta"><a class="btn primary" href="#beans">Shop beans</a><a class="btn ghost" href="#visit">Find us</a></div>
+  </div>
+  <div class="chapter">
+    <span class="kicker">01 — Beans</span>
+    <h2>Green seeds, roasted as they fall.</h2>
+    <p>Watch each bean turn from raw green to gold to deep brown on its way into the grinder.</p>
+  </div>
+  <div class="chapter">
+    <span class="kicker">02 — Espresso</span>
+    <h2>Ground fresh. Pulled slow.</h2>
+    <p>A fine, even grind and hot water give us a thick, sweet shot with a golden crema on top.</p>
+  </div>
+  <div class="chapter">
+    <span class="kicker">03 — Milk</span>
+    <h2>Silky milk, poured steady.</h2>
+    <p>Steamed until glossy and smooth, then poured into the centre of the espresso.</p>
+  </div>
+  <div class="chapter">
+    <span class="kicker">04 — Stir</span>
+    <h2>One gentle swirl.</h2>
+    <p>A spoon brings coffee and milk together into a warm, even cappuccino.</p>
+  </div>
+  <div class="chapter">
+    <span class="kicker">05 — Finish</span>
+    <h2>A little art on top.</h2>
+    <p>Poured leaf by leaf into a rosetta. Now it's ready for you.</p>
+    <div class="hero-cta"><a class="btn primary" href="#beans">Taste it yourself</a></div>
+  </div>
+  <div class="meter" id="meter"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="cue" id="cue"><i></i><span>Scroll</span></div>
+</section>
+
+<main>
+  <div class="marquee"><div><span>Single origin</span><b>✦</b><span>Small batch</span><b>✦</b><span>Roasted on site</span><b>✦</b><span>Baked every morning</span><b>✦</b><span>Single origin</span><b>✦</b><span>Small batch</span><b>✦</b><span>Roasted on site</span><b>✦</b><span>Baked every morning</span><b>✦</b></div></div>
+
+  <section class="block" id="beans">
+    <div class="sec-head" data-reveal>
+      <div><span class="eyebrow">Whole bean</span><h2>Roasted in small batches.</h2></div>
+      <p>Freshly roasted bags for your grinder at home. Pick a roast level and we'll ship it within days of roasting.</p>
+    </div>
+    <div class="grid">
+      <article class="card" data-reveal><div class="thumb t1"><canvas data-scene="beans"></canvas><span>Medium roast</span></div><div class="card-body"><h3>House Blend</h3><p>Our everyday coffee. Smooth, balanced, easy to love with milk or without.</p><div class="notes"><em>Cocoa</em><em>Toasted nut</em><em>Caramel</em></div></div></article>
+      <article class="card" data-reveal style="--d:.08s"><div class="thumb t2"><canvas data-scene="drip"></canvas><span>Light roast</span></div><div class="card-body"><h3>Hill Single Origin</h3><p>Grown on high slopes, bright and clean with a long, sweet finish.</p><div class="notes"><em>Citrus</em><em>Honey</em><em>Floral</em></div></div></article>
+      <article class="card" data-reveal style="--d:.16s"><div class="thumb t3"><canvas data-scene="smoke"></canvas><span>Dark roast</span></div><div class="card-body"><h3>Midnight Espresso</h3><p>Bold and syrupy, built to stand up in a latte or a short, strong shot.</p><div class="notes"><em>Dark chocolate</em><em>Molasses</em><em>Smoke</em></div></div></article>
+      <article class="card" data-reveal style="--d:.24s"><div class="thumb t4"><canvas data-scene="stars"></canvas><span>Decaf</span></div><div class="card-body"><h3>Quiet Evening</h3><p>Water-processed decaf with all the flavour and none of the late-night regret.</p><div class="notes"><em>Malt</em><em>Almond</em><em>Brown sugar</em></div></div></article>
+    </div>
+  </section>
+
+  <section class="block" id="bakery" style="background:var(--bg-2)">
+    <div class="sec-head" data-reveal>
+      <div><span class="eyebrow">From the oven</span><h2>Baked every morning.</h2></div>
+      <p>Pastries and desserts made to sit next to a good coffee, not to compete with it.</p>
+    </div>
+    <div class="grid">
+      <article class="card" data-reveal><div class="thumb t5"><canvas data-scene="crumbs"></canvas><span>Fresh daily</span></div><div class="card-body"><h3>Butter Croissant</h3><p>Flaky, golden and laminated by hand.</p></div></article>
+      <article class="card" data-reveal style="--d:.08s"><div class="thumb t6"><canvas data-scene="steam"></canvas><span>Signature</span></div><div class="card-body"><h3>Fudge Brownie</h3><p>Dense, glossy and dark enough to match an espresso.</p></div></article>
+      <article class="card" data-reveal style="--d:.16s"><div class="thumb t7"><canvas data-scene="swirl"></canvas><span>Slice</span></div><div class="card-body"><h3>Baked Cheesecake</h3><p>Creamy centre, crisp biscuit base, a hint of vanilla.</p></div></article>
+      <article class="card" data-reveal style="--d:.24s"><div class="thumb t8"><canvas data-scene="dust"></canvas><span>Savoury</span></div><div class="card-body"><h3>Sourdough Sandwich</h3><p>Slow-fermented bread, toasted and stacked fresh.</p></div></article>
+    </div>
+  </section>
+
+  <section class="block" id="craft">
+    <div class="split">
+      <div data-reveal>
+        <span class="eyebrow">Our craft</span>
+        <h2>We roast what we serve.</h2>
+        <p>Roasting happens on site, so the bag on your shelf and the cup on your table come from the same place. We work directly with growers and pay for quality, not just volume.</p>
+        <p>Training, equipment and support for cafés that want to do it properly are part of the story too.</p>
+        <div class="stats"><div><b data-count="12">0</b><span>Origins</span></div><div><b data-count="48">0</b><span>Hours to ship</span></div><div><b data-count="100">0</b><span>% small batch</span></div></div>
+      </div>
+      <div class="visual" data-reveal style="--d:.12s"><canvas data-scene="roast"></canvas></div>
+    </div>
+    <div class="steps" style="margin-top:clamp(50px,8vw,100px)">
+      <div class="step" data-reveal><b>01</b><div><h3>Source</h3><p>We taste dozens of lots and only buy the ones that earn a place.</p></div></div>
+      <div class="step" data-reveal><b>02</b><div><h3>Roast</h3><p>Profiles are tuned per origin, logged, and tasted the next morning.</p></div></div>
+      <div class="step" data-reveal><b>03</b><div><h3>Brew</h3><p>Baristas dial in every day, because beans and weather change.</p></div></div>
+    </div>
+  </section>
+
+  <section class="block visit" id="visit">
+    <div class="sec-head" data-reveal>
+      <div><span class="eyebrow">Visit</span><h2>Come sit a while.</h2></div>
+      <p>Replace these placeholders with your real branches, hours and phone numbers.</p>
+    </div>
+    <div class="grid">
+      <div class="loc" data-reveal><h3>Flagship Café</h3><p>Street address, area, city</p><small>Daily · 8:00 – 22:00</small></div>
+      <div class="loc" data-reveal style="--d:.08s"><h3>Roastery &amp; Bar</h3><p>Street address, area, city</p><small>Daily · 7:00 – 21:00</small></div>
+      <div class="loc" data-reveal style="--d:.16s"><h3>Express Counter</h3><p>Street address, area, city</p><small>Daily · 7:30 – 20:00</small></div>
+    </div>
+    <div data-reveal style="margin-top:clamp(50px,8vw,90px)">
+      <h2 style="font-size:clamp(30px,4.4vw,56px);max-width:16ch">New roasts, in your inbox.</h2>
+      <form class="news" onsubmit="event.preventDefault();this.querySelector('button').textContent='Thank you'">
+        <input type="email" placeholder="Your email" required aria-label="Email">
+        <button class="btn primary" type="submit">Subscribe</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="mark">South End</div>
+  <div class="row"><span>© <span id="year"></span> South End Coffee Roasters. Concept website.</span><span>Roasted with care.</span></div>
+</footer>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const ease = t => t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const header = document.getElementById('top');
+const burger = document.getElementById('burger');
+const nav = document.getElementById('nav');
+const progress = document.getElementById('progress');
+burger.addEventListener('click', () => {
+  burger.classList.toggle('open');
+  nav.classList.toggle('open');
+});
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  burger.classList.remove('open');
+  nav.classList.remove('open');
+}));
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    io.unobserve(e.target);
+    e.target.querySelectorAll('[data-count]').forEach(countUp);
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+
+function countUp(el) {
+  const end = +el.dataset.count;
+  const start = performance.now();
+  const tick = now => {
+    const t = clamp((now - start) / 1400);
+    el.textContent = Math.round(end * ease(t));
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+const loader = document.getElementById('loader');
+const loaderBar = document.getElementById('loaderBar');
+loaderBar.style.width = '35%';
+
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
+
+const keyLight = new THREE.SpotLight(0xffe2bb, 160, 45, 0.7, 0.7, 1.2);
+keyLight.position.set(5, 11, 7);
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0xffb070, 1.6);
+rimLight.position.set(-6, 4, -5);
+scene.add(rimLight);
+scene.add(new THREE.AmbientLight(0x5a3a22, 0.9));
+
+const rig = new THREE.Group();
+scene.add(rig);
+
+const V3 = THREE.Vector3;
+const lathe = (pts, n = 96) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), n);
+
+const ceramic = new THREE.MeshPhysicalMaterial({ color: 0xf8f1e7, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.06, side: THREE.DoubleSide });
+const gold = new THREE.MeshStandardMaterial({ color: 0xd4a455, metalness: 1, roughness: 0.26 });
+const steel = new THREE.MeshStandardMaterial({ color: 0xcfd3d8, metalness: 1, roughness: 0.2, side: THREE.DoubleSide });
+const darkMetal = new THREE.MeshStandardMaterial({ color: 0x241a14, metalness: 0.85, roughness: 0.32, side: THREE.DoubleSide });
+
+const shadowCanvas = document.createElement('canvas');
+shadowCanvas.width = shadowCanvas.height = 256;
+{
+  const g = shadowCanvas.getContext('2d');
+  const gr = g.createRadialGradient(128, 128, 10, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(0,0,0,.7)');
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 256, 256);
+}
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false }));
+shadow.rotation.x = -Math.PI / 2;
+shadow.position.y = -0.02;
+rig.add(shadow);
+
+const saucer = new THREE.Group();
+saucer.add(new THREE.Mesh(lathe([[0.001, 0], [1.5, 0], [2.0, 0.04], [2.38, 0.2], [2.33, 0.22], [1.95, 0.11], [1.5, 0.09], [0.001, 0.09]]), ceramic));
+const saucerRing = new THREE.Mesh(new THREE.TorusGeometry(2.355, 0.014, 10, 128), gold);
+saucerRing.rotation.x = Math.PI / 2;
+saucerRing.position.y = 0.215;
+saucer.add(saucerRing);
+rig.add(saucer);
+
+const cup = new THREE.Group();
+cup.position.y = 0.08;
+rig.add(cup);
+cup.add(new THREE.Mesh(lathe([[0.001, 0], [0.5, 0], [0.62, 0.03], [0.85, 0.22], [1.15, 0.65], [1.35, 1.15], [1.42, 1.5], [1.395, 1.54], [1.34, 1.5], [1.26, 1.15], [1.05, 0.7], [0.75, 0.35], [0.5, 0.2], [0.001, 0.16]], 128), ceramic));
+const rimRing = new THREE.Mesh(new THREE.TorusGeometry(1.395, 0.02, 12, 128), gold);
+rimRing.rotation.x = Math.PI / 2;
+rimRing.position.y = 1.545;
+cup.add(rimRing);
+const handleCurve = new THREE.CatmullRomCurve3([new V3(1.34, 1.28, 0), new V3(1.78, 1.3, 0), new V3(2.05, 0.98, 0), new V3(1.98, 0.62, 0), new V3(1.62, 0.45, 0), new V3(1.12, 0.6, 0)]);
+cup.add(new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 64, 0.07, 14, false), ceramic));
+
+const innerY = [0.16, 0.2, 0.35, 0.7, 1.15, 1.5];
+const innerRad = [0.001, 0.5, 0.75, 1.05, 1.26, 1.33];
+function innerR(y) {
+  for (let i = 1; i < innerY.length; i++) {
+    if (y <= innerY[i]) return lerp(innerRad[i - 1], innerRad[i], (y - innerY[i - 1]) / (innerY[i] - innerY[i - 1]));
+  }
+  return innerRad[innerRad.length - 1];
+}
+
+const S = 384;
+const surfCanvas = document.createElement('canvas');
+surfCanvas.width = surfCanvas.height = S;
+const sg = surfCanvas.getContext('2d');
+const surfTex = new THREE.CanvasTexture(surfCanvas);
+surfTex.colorSpace = THREE.SRGBColorSpace;
+surfTex.anisotropy = 4;
+const cap = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshStandardMaterial({ map: surfTex, roughness: 0.3, metalness: 0 }));
+cap.rotation.x = -Math.PI / 2;
+cup.add(cap);
+
+let lastKey = '';
+function drawSurface(milk, stirAmt, stirAng, mixed, art) {
+  const key = [milk, stirAmt, stirAng, mixed, art].map(v => v.toFixed(3)).join('|');
+  if (key === lastKey) return;
+  lastKey = key;
+  const c = S / 2;
+  const g = sg;
+  g.clearRect(0, 0, S, S);
+  g.save();
+  g.beginPath();
+  g.arc(c, c, c, 0, Math.PI * 2);
+  g.clip();
+
+  let gr = g.createRadialGradient(c, c, c * 0.1, c, c, c);
+  gr.addColorStop(0, '#5a3016');
+  gr.addColorStop(0.72, '#6a3a1b');
+  gr.addColorStop(1, '#b07a42');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, S, S);
+
+  if (milk > 0) {
+    const r = c * (0.1 + 0.82 * milk);
+    gr = g.createRadialGradient(c, c * 0.92, 0, c, c * 0.92, r);
+    gr.addColorStop(0, '#f6ead7');
+    gr.addColorStop(0.78, '#ecd9bd');
+    gr.addColorStop(1, 'rgba(236,217,189,0)');
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(c, c * 0.92, r, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  if (stirAmt > 0.01) {
+    const arms = 6;
+    for (let k = 0; k < arms; k++) {
+      g.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const u = i / 60;
+        const a = stirAng + (k * Math.PI * 2) / arms + u * 5.2;
+        const rad = c * 0.95 * u;
+        const x = c + Math.cos(a) * rad, y = c + Math.sin(a) * rad;
+        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.lineWidth = 14 * Math.min(1, stirAmt * 1.4);
+      g.lineCap = 'round';
+      g.strokeStyle = k % 2 ? 'rgba(248,238,222,' + (0.6 * (1 - mixed)) + ')' : 'rgba(110,62,30,' + (0.5 * (1 - mixed)) + ')';
+      g.stroke();
+    }
+  }
+
+  if (mixed > 0) {
+    gr = g.createRadialGradient(c, c, c * 0.1, c, c, c);
+    gr.addColorStop(0, '#d6ad7e');
+    gr.addColorStop(0.8, '#c39057');
+    gr.addColorStop(1, '#a9733d');
+    g.globalAlpha = mixed;
+    g.fillStyle = gr;
+    g.fillRect(0, 0, S, S);
+    g.globalAlpha = 1;
+  }
+
+  if (art > 0) {
+    const N = 9;
+    const W = c * 0.6;
+    g.shadowColor = 'rgba(255,246,232,.7)';
+    g.shadowBlur = 5;
+    for (let i = 0; i < N; i++) {
+      const a = clamp(art * (N + 1.5) - i);
+      if (a <= 0) continue;
+      const yy = lerp(c * 1.5, c * 0.55, i / (N - 1));
+      const ww = W * (1 - 0.5 * (i / (N - 1))) * ease(a);
+      const hh = c * 0.105;
+      g.fillStyle = '#fbf3e6';
+      g.beginPath();
+      g.ellipse(c, yy, ww, hh, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    const tip = clamp(art * (N + 1.5) - N);
+    if (tip > 0) {
+      g.beginPath();
+      g.ellipse(c, c * 0.42, c * 0.13 * ease(tip), c * 0.17 * ease(tip), 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.shadowBlur = 0;
+    const len = clamp(art * 1.6);
+    g.strokeStyle = '#b98a58';
+    g.lineWidth = 3.2;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(c, c * 1.7);
+    g.lineTo(c, lerp(c * 1.7, c * 0.34, ease(len)));
+    g.stroke();
+  }
+  g.restore();
+  surfTex.needsUpdate = true;
+}
+
+const funnel = new THREE.Group();
+funnel.add(new THREE.Mesh(lathe([[0.98, 1.0], [0.12, 0.06], [0.12, 0], [0.08, 0], [0.08, 0.07], [0.9, 1.0]], 64), darkMetal));
+const funnelRim = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.03, 10, 64), gold);
+funnelRim.rotation.x = Math.PI / 2;
+funnelRim.position.y = 1.0;
+funnel.add(funnelRim);
+rig.add(funnel);
+
+const beanGeo = new THREE.SphereGeometry(0.24, 28, 20);
+beanGeo.scale(1, 0.72, 0.62);
+{
+  const pos = beanGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    if (z > 0) {
+      const along = 1 - Math.min(1, Math.abs(x) / 0.24) ** 2;
+      pos.setZ(i, z - 0.045 * Math.exp(-((y / 0.035) ** 2)) * along);
+    }
+  }
+  beanGeo.computeVertexNormals();
+}
+const BEANS = window.innerWidth < 700 ? 26 : 36;
+const beans = new THREE.InstancedMesh(beanGeo, new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.05 }), BEANS);
+beans.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+beans.frustumCulled = false;
+rig.add(beans);
+const beanData = Array.from({ length: BEANS }, (_, i) => ({
+  x: (Math.random() - 0.5) * 1.5,
+  z: (Math.random() - 0.5) * 1.5,
+  o: i / BEANS,
+  s: 1.1 + Math.random() * 0.5,
+  rot: new V3(Math.random() * 6, Math.random() * 6, Math.random() * 6),
+  spin: new V3(0.5 + Math.random() * 2, 0.5 + Math.random() * 2, 0.5 + Math.random() * 2)
+}));
+const cGreen = new THREE.Color(0x6e7a38);
+const cGold = new THREE.Color(0xa86a2c);
+const cDark = new THREE.Color(0x2a140a);
+const tmpColor = new THREE.Color();
+const dummy = new THREE.Object3D();
+
+const POWDER = 260;
+const powderGeo = new THREE.BufferGeometry();
+powderGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(POWDER * 3), 3));
+const powderSeed = Array.from({ length: POWDER }, () => ({ dx: (Math.random() - 0.5) * 0.16, dz: (Math.random() - 0.5) * 0.16, delay: Math.random() * 0.7 }));
+const powderMat = new THREE.PointsMaterial({ color: 0x4a2a14, size: 0.055, transparent: true, opacity: 0, depthWrite: false });
+const powder = new THREE.Points(powderGeo, powderMat);
+powder.frustumCulled = false;
+rig.add(powder);
+
+const espressoMat = new THREE.MeshPhysicalMaterial({ color: 0x3a1c0c, roughness: 0.08, clearcoat: 1 });
+const milkMat = new THREE.MeshPhysicalMaterial({ color: 0xfaf3e8, roughness: 0.15, clearcoat: 1 });
+const unitCyl = new THREE.CylinderGeometry(1, 1, 1, 20);
+const espressoStream = new THREE.Mesh(unitCyl, espressoMat);
+const milkStream = new THREE.Mesh(unitCyl, milkMat);
+rig.add(espressoStream);
+rig.add(milkStream);
+function setStream(mesh, x, yTop, yBot, vis, r, t) {
+  mesh.visible = vis > 0.01;
+  if (!mesh.visible) return;
+  const len = Math.max(yTop - yBot, 0.01);
+  const rr = r * vis * (1 + Math.sin(t * 24) * 0.08);
+  mesh.scale.set(rr, len, rr);
+  mesh.position.set(x, (yTop + yBot) / 2, 0);
+}
+
+const pitcher = new THREE.Group();
+const pitcherBody = new THREE.Group();
+pitcherBody.position.set(0.82, -1.38, 0);
+pitcherBody.add(new THREE.Mesh(lathe([[0.001, 0], [0.4, 0], [0.5, 0.1], [0.66, 1.05], [0.66, 1.3], [0.6, 1.3], [0.6, 1.05], [0.001, 0.2]], 64), steel));
+const spout = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.5, 24, 1, true), steel);
+spout.rotation.z = Math.PI / 2 + 0.35;
+spout.position.set(-0.7, 1.22, 0);
+pitcherBody.add(spout);
+const jugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 12, 32, Math.PI), steel);
+jugHandle.rotation.z = -Math.PI / 2;
+jugHandle.position.set(0.66, 0.72, 0);
+pitcherBody.add(jugHandle);
+pitcher.add(pitcherBody);
+rig.add(pitcher);
+
+const spoon = new THREE.Group();
+const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.3, 28, 18), gold);
+bowl.scale.set(1, 0.34, 0.68);
+spoon.add(bowl);
+const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 2.5, 12), gold);
+shaft.position.set(0.62, 1.1, 0);
+shaft.rotation.z = -0.5;
+spoon.add(shaft);
+rig.add(spoon);
+
+function glowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,.9)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+const STEAM = window.innerWidth < 700 ? 36 : 64;
+const steamGeo = new THREE.BufferGeometry();
+steamGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(STEAM * 3), 3));
+const steamSeed = Array.from({ length: STEAM }, () => ({ x: (Math.random() - 0.5) * 1.6, z: (Math.random() - 0.5) * 1.6, t: Math.random(), s: 0.15 + Math.random() * 0.18 }));
+const steamMat = new THREE.PointsMaterial({ map: glowTexture(), size: 0.9, transparent: true, opacity: 0, depthWrite: false, color: 0xf3e7d6 });
+const steam = new THREE.Points(steamGeo, steamMat);
+steam.frustumCulled = false;
+rig.add(steam);
+
+const camKeys = [
+  { p: 0, pos: [0, 4.4, 9.4], look: [0, 0.9, 0] },
+  { p: 0.1, pos: [0, 4.4, 9.4], look: [0, 0.9, 0] },
+  { p: 0.2, pos: [0, 4.8, 12.5], look: [0, 2.4, 0] },
+  { p: 0.32, pos: [0, 5, 12], look: [0, 2.1, 0] },
+  { p: 0.5, pos: [0, 5.4, 11.2], look: [0, 1.9, 0] },
+  { p: 0.64, pos: [0, 6.8, 8.8], look: [0, 1.2, 0] },
+  { p: 0.8, pos: [0, 8.2, 6], look: [0, 1.0, 0.1] },
+  { p: 1, pos: [0, 9.4, 3.6], look: [0, 1.05, 0.15] }
+];
+const camPos = new V3(), camLook = new V3();
+function camAt(p, small) {
+  let i = 0;
+  while (i < camKeys.length - 2 && p > camKeys[i + 1].p) i++;
+  const a = camKeys[i], b = camKeys[i + 1];
+  const t = ease(seg(p, a.p, b.p));
+  camLook.set(lerp(a.look[0], b.look[0], t), lerp(a.look[1], b.look[1], t), lerp(a.look[2], b.look[2], t));
+  camPos.set(lerp(a.pos[0], b.pos[0], t), lerp(a.pos[1], b.pos[1], t), lerp(a.pos[2], b.pos[2], t));
+  if (small) camPos.sub(camLook).multiplyScalar(1.28).add(camLook);
+}
+
+const chapters = [...document.querySelectorAll('.chapter')];
+const centers = [0, 0.2, 0.365, 0.54, 0.7, 0.9];
+const dots = [...document.querySelectorAll('#meter b')];
+const meter = document.getElementById('meter');
+const cue = document.getElementById('cue');
+const story = document.getElementById('story');
+
+let target = 0, current = 0;
+let storyTop = 0, storyH = 1;
+
+function measure() {
+  storyTop = story.getBoundingClientRect().top + window.scrollY;
+  storyH = story.offsetHeight;
+}
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  if (camera.aspect > 1.15) camera.setViewOffset(w, h, -w * 0.2, 0, w, h);
+  else if (camera.aspect < 0.85) camera.setViewOffset(w, h, 0, h * 0.14, w, h);
+  else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+  measure();
+}
+window.addEventListener('resize', resize);
+resize();
+
+function onScroll() {
+  const y = window.scrollY;
+  target = clamp((y - storyTop) / (storyH - window.innerHeight));
+  header.classList.toggle('solid', y > 40);
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  progress.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+  const past = y > storyTop + storyH - window.innerHeight * 0.5;
+  canvas.style.visibility = past ? 'hidden' : 'visible';
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+function update(p, t) {
+  const small = camera.aspect < 0.85;
+
+  const funIn = ease(seg(p, 0.08, 0.13)) * (1 - ease(seg(p, 0.45, 0.5)));
+  funnel.visible = funIn > 0.01;
+  funnel.scale.setScalar(Math.max(funIn, 0.0001));
+  funnel.position.set(0, 2.55 + (1 - funIn) * 2.5, 0);
+
+  const e = ease(seg(p, 0.34, 0.45));
+  const m = ease(seg(p, 0.47, 0.6));
+  const top = 0.2 + 0.42 * e + 0.68 * m;
+  const surfY = cup.position.y + top;
+
+  cap.visible = e > 0.02;
+  const capR = innerR(top) - 0.012;
+  cap.scale.set(capR, capR, capR);
+  cap.position.y = top;
+  const milkVis = seg(p, 0.47, 0.6);
+  const stirAmt = seg(p, 0.62, 0.7) * (1 - seg(p, 0.76, 0.8));
+  const stirAng = seg(p, 0.64, 0.77) * Math.PI * 7;
+  const mixed = seg(p, 0.68, 0.79);
+  const art = seg(p, 0.8, 0.97);
+  drawSurface(milkVis, stirAmt, stirAng, mixed, art);
+
+  const s1 = seg(p, 0.11, 0.29);
+  for (let i = 0; i < BEANS; i++) {
+    const d = beanData[i];
+    const u = clamp((s1 - d.o * 0.62) / 0.38);
+    const live = u > 0 && u < 1;
+    const y = 6.8 - 3.25 * u * u;
+    const k = 1 - u * 0.8;
+    const sc = live ? d.s * (u > 0.88 ? (1 - u) * 8 : 1) * (small ? 0.9 : 1) : 0.0001;
+    dummy.position.set(d.x * k, y, d.z * k);
+    dummy.rotation.set(d.rot.x + t * d.spin.x, d.rot.y + t * d.spin.y, d.rot.z + t * d.spin.z);
+    dummy.scale.setScalar(Math.max(sc, 0.0001));
+    dummy.updateMatrix();
+    beans.setMatrixAt(i, dummy.matrix);
+    if (u < 0.5) tmpColor.copy(cGreen).lerp(cGold, u / 0.5);
+    else tmpColor.copy(cGold).lerp(cDark, (u - 0.5) / 0.5);
+    beans.setColorAt(i, tmpColor);
+  }
+  beans.instanceMatrix.needsUpdate = true;
+  beans.instanceColor.needsUpdate = true;
+
+  const s2 = seg(p, 0.285, 0.36);
+  const pa = powderGeo.attributes.position;
+  for (let i = 0; i < POWDER; i++) {
+    const d = powderSeed[i];
+    const k = clamp((s2 * 1.5 - d.delay) / 0.5);
+    pa.setXYZ(i, d.dx * (0.4 + k), lerp(2.5, surfY, k), d.dz * (0.4 + k));
+  }
+  pa.needsUpdate = true;
+  powderMat.opacity = seg(p, 0.285, 0.295) * (1 - seg(p, 0.36, 0.375));
+
+  const espVis = seg(p, 0.32, 0.335) * (1 - seg(p, 0.44, 0.455));
+  setStream(espressoStream, 0, 2.5, surfY, espVis, 0.05, t);
+
+  const pitIn = ease(seg(p, 0.45, 0.48)) * (1 - ease(seg(p, 0.61, 0.66)));
+  const theta = 0.9 * ease(seg(p, 0.47, 0.51)) * (1 - ease(seg(p, 0.6, 0.63)));
+  pitcher.visible = pitIn > 0.01;
+  pitcher.position.set(0.25 + (1 - pitIn) * 2.2, 3.15 + (1 - pitIn) * 1.2, 0);
+  pitcher.rotation.z = theta;
+  const milkVisStream = seg(p, 0.48, 0.495) * (1 - seg(p, 0.595, 0.61));
+  setStream(milkStream, 0.25, 3.12, surfY, milkVisStream, 0.07, t);
+
+  const spIn = ease(seg(p, 0.62, 0.65)) * (1 - ease(seg(p, 0.77, 0.81)));
+  spoon.visible = spIn > 0.01;
+  const orbit = 0.55 * spIn;
+  spoon.position.set(Math.cos(stirAng) * orbit + (1 - spIn) * 1.6, surfY + 0.04 + (1 - spIn) * 2.2, Math.sin(stirAng) * orbit);
+
+  cup.rotation.y = ease(seg(p, 0, 0.66)) * Math.PI * 2 + Math.sin(t * 0.5) * 0.1 * (1 - seg(p, 0.04, 0.18));
+
+  const sa = steamGeo.attributes.position;
+  for (let i = 0; i < STEAM; i++) {
+    const s = steamSeed[i];
+    const k = (s.t + t * s.s * 0.35) % 1;
+    sa.setXYZ(i, s.x * 0.6 + Math.sin(t * 0.9 + i) * 0.25 * k, surfY + 0.2 + k * 2.4, s.z * 0.6 + Math.cos(t * 0.7 + i) * 0.2 * k);
+  }
+  sa.needsUpdate = true;
+  steamMat.opacity = ease(seg(p, 0.48, 0.8)) * 0.14 + ease(seg(p, 0.86, 1)) * 0.16;
+
+  camAt(p, small);
+  camera.position.copy(camPos);
+  camera.lookAt(camLook);
+
+  cue.style.opacity = 1 - ease(seg(p, 0, 0.05));
+  meter.classList.toggle('show', p > 0.02 && p < 0.99);
+  const mobile = window.innerWidth <= 860;
+  let active = 0;
+  chapters.forEach((el, i) => {
+    const o = clamp((1 - Math.abs(p - centers[i]) / 0.1) * 2.4);
+    if (Math.abs(p - centers[i]) < Math.abs(p - centers[active])) active = i;
+    el.style.opacity = o;
+    el.style.visibility = o < 0.01 ? 'hidden' : 'visible';
+    el.style.setProperty('--o', ((1 - o) * 26) + 'px');
+    el.style.setProperty('--base', mobile ? '0px' : '-50%');
+  });
+  dots.forEach((d, i) => d.classList.toggle('on', i === active));
+}
+}
+
+const scenes = {};
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function bean2d(g, x, y, sz, rot, c1, c2) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  const gr = g.createLinearGradient(-sz, -sz, sz, sz);
+  gr.addColorStop(0, c1);
+  gr.addColorStop(1, c2);
+  g.fillStyle = gr;
+  g.beginPath();
+  g.ellipse(0, 0, sz, sz * 0.68, 0, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = 'rgba(20,8,2,.7)';
+  g.lineWidth = Math.max(1, sz * 0.12);
+  g.beginPath();
+  g.moveTo(-sz * 0.85, 0);
+  g.bezierCurveTo(-sz * 0.3, -sz * 0.35, sz * 0.3, sz * 0.35, sz * 0.85, 0);
+  g.stroke();
+  g.restore();
+}
+
+scenes.beans = {
+  init(s) { s.b = Array.from({ length: 16 }, () => ({ x: Math.random(), y: Math.random(), z: rnd(9, 20), r: rnd(0, 6), v: rnd(0.03, 0.09), w: rnd(0, 6), s: rnd(0.4, 1) })); },
+  draw(g, w, h, t, dt, s) {
+    s.b.forEach(b => {
+      b.y -= b.v * dt;
+      if (b.y < -0.1) { b.y = 1.1; b.x = Math.random(); }
+      b.r += dt * b.s;
+      bean2d(g, (b.x + Math.sin(t * 0.8 + b.w) * 0.03) * w, b.y * h, b.z, b.r, '#8a5226', '#3a1c0c');
+    });
+  }
+};
+
+scenes.drip = {
+  init(s) {},
+  draw(g, w, h, t, dt, s) {
+    const cx = w / 2;
+    g.fillStyle = 'rgba(240,225,200,.16)';
+    g.beginPath();
+    g.moveTo(cx - w * 0.2, h * 0.12);
+    g.lineTo(cx + w * 0.2, h * 0.12);
+    g.lineTo(cx + w * 0.06, h * 0.3);
+    g.lineTo(cx - w * 0.06, h * 0.3);
+    g.closePath();
+    g.fill();
+    const poolTop = h * 0.7;
+    g.fillStyle = 'rgba(96,52,24,.85)';
+    g.fillRect(cx - w * 0.22, poolTop, w * 0.44, h * 0.22);
+    const ph = (t % 1.3) / 1.3;
+    if (ph < 0.55) {
+      const y = lerp(h * 0.32, poolTop, (ph / 0.55) ** 2);
+      g.fillStyle = '#6b3a1a';
+      g.beginPath();
+      g.ellipse(cx, y, 3.5, 6, 0, 0, Math.PI * 2);
+      g.fill();
+    } else {
+      const r = ((ph - 0.55) / 0.45) * w * 0.14;
+      g.strokeStyle = 'rgba(240,200,150,' + (1 - (ph - 0.55) / 0.45) * 0.7 + ')';
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.ellipse(cx, poolTop + 2, r, r * 0.25, 0, 0, Math.PI * 2);
+      g.stroke();
+    }
+  }
+};
+
+scenes.smoke = {
+  init(s) { s.e = Array.from({ length: 22 }, () => ({ x: Math.random(), y: Math.random(), v: rnd(0.05, 0.14), p: rnd(0, 6) })); },
+  draw(g, w, h, t, dt, s) {
+    for (let k = 0; k < 4; k++) {
+      for (let y = h; y > 0; y -= 5) {
+        const f = y / h;
+        const x = w * (0.2 + k * 0.2) + Math.sin(t * 0.9 + k * 1.7 + y * 0.03) * (14 + (1 - f) * 22);
+        g.fillStyle = 'rgba(255,230,200,' + 0.12 * f * (1 - f + 0.2) + ')';
+        g.beginPath();
+        g.arc(x, y, 5 + (1 - f) * 9, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    s.e.forEach(d => {
+      d.y -= d.v * dt;
+      if (d.y < 0) { d.y = 1.05; d.x = Math.random(); }
+      const a = 0.7 * Math.sin(Math.PI * clamp(d.y));
+      g.fillStyle = 'rgba(255,150,60,' + a + ')';
+      g.beginPath();
+      g.arc((d.x + Math.sin(t + d.p) * 0.02) * w, d.y * h, 1.8, 0, Math.PI * 2);
+      g.fill();
+    });
+  }
+};
+
+scenes.stars = {
+  init(s) { s.s = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random() * 0.8, r: rnd(0.6, 1.8), p: rnd(0, 6) })); },
+  draw(g, w, h, t, dt, s) {
+    s.s.forEach(d => {
+      g.fillStyle = 'rgba(255,245,220,' + (0.35 + 0.65 * Math.abs(Math.sin(t * 1.6 + d.p))) + ')';
+      g.beginPath();
+      g.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
+      g.fill();
+    });
+    const mx = w * 0.72 + Math.sin(t * 0.3) * 4, my = h * 0.32;
+    g.fillStyle = '#f5e6c4';
+    g.shadowColor = 'rgba(255,230,160,.8)';
+    g.shadowBlur = 24;
+    g.beginPath();
+    g.arc(mx, my, w * 0.1, 0, Math.PI * 2);
+    g.fill();
+    g.shadowBlur = 0;
+    g.globalCompositeOperation = 'destination-out';
+    g.beginPath();
+    g.arc(mx + w * 0.045, my - w * 0.02, w * 0.095, 0, Math.PI * 2);
+    g.fill();
+    g.globalCompositeOperation = 'source-over';
+  }
+};
+
+scenes.crumbs = {
+  init(s) { s.c = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random(), v: rnd(0.08, 0.22), r: rnd(0, 6), z: rnd(2, 5), col: Math.random() > 0.5 ? '#e7b25f' : '#c98a35' })); },
+  draw(g, w, h, t, dt, s) {
+    s.c.forEach(d => {
+      d.y += d.v * dt;
+      d.r += dt * 2;
+      if (d.y > 1.05) { d.y = -0.05; d.x = Math.random(); }
+      g.save();
+      g.translate((d.x + Math.sin(t + d.r) * 0.02) * w, d.y * h);
+      g.rotate(d.r);
+      g.fillStyle = d.col;
+      g.fillRect(-d.z, -d.z * 0.6, d.z * 2, d.z * 1.2);
+      g.restore();
+    });
+  }
+};
+
+scenes.steam = {
+  init(s) { s.p = Array.from({ length: 14 }, () => ({ x: rnd(0.25, 0.75), y: Math.random(), v: rnd(0.06, 0.13), r: rnd(14, 26) })); },
+  draw(g, w, h, t, dt, s) {
+    s.p.forEach(d => {
+      d.y -= d.v * dt;
+      if (d.y < -0.2) { d.y = 1.1; d.x = rnd(0.25, 0.75); }
+      const a = 0.16 * Math.sin(Math.PI * clamp(d.y + 0.1, 0, 1.2) / 1.2);
+      const x = (d.x + Math.sin(t * 0.7 + d.r) * 0.04) * w, y = d.y * h;
+      const gr = g.createRadialGradient(x, y, 0, x, y, d.r * (1.5 - d.y * 0.6));
+      gr.addColorStop(0, 'rgba(255,235,215,' + Math.max(a, 0) + ')');
+      gr.addColorStop(1, 'rgba(255,235,215,0)');
+      g.fillStyle = gr;
+      g.fillRect(x - 60, y - 60, 120, 120);
+    });
+  }
+};
+
+scenes.swirl = {
+  init(s) {},
+  draw(g, w, h, t, dt, s) {
+    for (let k = 0; k < 4; k++) {
+      const ph = ((t * 0.35 + k / 4) % 1);
+      g.strokeStyle = 'rgba(255,240,215,' + (1 - ph) * 0.5 + ')';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(w / 2, h / 2, ph * w * 0.5, 0, Math.PI * 2);
+      g.stroke();
+    }
+    for (let i = 0; i < 5; i++) {
+      const a = t * 0.5 + (i * Math.PI * 2) / 5;
+      g.fillStyle = '#9b2c3a';
+      g.beginPath();
+      g.arc(w / 2 + Math.cos(a) * w * 0.2, h / 2 + Math.sin(a) * h * 0.2, 4, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+};
+
+scenes.dust = {
+  init(s) { s.d = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(0.6, 2.2), p: rnd(0, 6), v: rnd(0.01, 0.05) })); },
+  draw(g, w, h, t, dt, s) {
+    s.d.forEach(d => {
+      d.y -= d.v * dt;
+      if (d.y < -0.05) d.y = 1.05;
+      g.fillStyle = 'rgba(255,248,232,' + (0.3 + 0.5 * Math.abs(Math.sin(t + d.p))) + ')';
+      g.beginPath();
+      g.arc((d.x + Math.sin(t * 0.6 + d.p) * 0.03) * w, d.y * h, d.r, 0, Math.PI * 2);
+      g.fill();
+    });
+  }
+};
+
+scenes.roast = {
+  init(s) {},
+  draw(g, w, h, t, dt, s) {
+    const pad = w * 0.1;
+    const gw = w - pad * 2, gh = h * 0.55, gx = pad, gy = h * 0.2;
+    g.strokeStyle = 'rgba(243,231,214,.12)';
+    g.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      g.beginPath();
+      g.moveTo(gx, gy + (gh * i) / 4);
+      g.lineTo(gx + gw, gy + (gh * i) / 4);
+      g.stroke();
+    }
+    const curve = u => 1 - (0.78 * Math.exp(-u * 5.5) + 0.0) - 0.22 * (1 - u) * 0 - 0.0 + (u > 0.7 ? (u - 0.7) * 0.1 : 0);
+    const prog = ((t * 0.12) % 1.25);
+    const lim = clamp(prog / 1.0);
+    g.strokeStyle = '#d6a15a';
+    g.lineWidth = 3;
+    g.lineCap = 'round';
+    g.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const u = (i / 120) * lim;
+      const x = gx + gw * u, y = gy + gh * (1 - curve(u));
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const ex = gx + gw * lim, ey = gy + gh * (1 - curve(lim));
+    g.fillStyle = '#f0c58a';
+    g.shadowColor = 'rgba(240,197,138,.9)';
+    g.shadowBlur = 16;
+    g.beginPath();
+    g.arc(ex, ey, 6, 0, Math.PI * 2);
+    g.fill();
+    g.shadowBlur = 0;
+    const temp = Math.round(lerp(90, 215, lim));
+    g.fillStyle = '#f3e7d6';
+    g.font = '300 ' + Math.round(w * 0.11) + 'px Fraunces, serif';
+    g.fillText(temp + '°C', gx, h * 0.14);
+    g.fillStyle = '#b9a58f';
+    g.font = '400 ' + Math.round(w * 0.032) + 'px Inter, sans-serif';
+    const label = lim < 0.35 ? 'Drying' : lim < 0.7 ? 'Browning' : lim < 0.95 ? 'First crack' : 'Development';
+    g.fillText(label.toUpperCase(), gx, h * 0.84);
+  }
+};
+
+const sceneEls = [...document.querySelectorAll('canvas[data-scene]')].map(el => {
+  const def = scenes[el.dataset.scene];
+  const st = { visible: false, w: 1, h: 1, boost: 1, ctx: el.getContext('2d'), el, def, s: {} };
+  def.init(st.s, 1, 1);
+  new IntersectionObserver(es => { st.visible = es[0].isIntersecting; }, { rootMargin: '80px' }).observe(el);
+  const fit = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    st.w = el.clientWidth || 1;
+    st.h = el.clientHeight || 1;
+    el.width = Math.round(st.w * dpr);
+    el.height = Math.round(st.h * dpr);
+    st.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  fit();
+  new ResizeObserver(fit).observe(el);
+  const host = el.parentElement.closest('.card') || el.parentElement;
+  host.addEventListener('mouseenter', () => { st.boost = 2.2; });
+  host.addEventListener('mouseleave', () => { st.boost = 1; });
+  return st;
+});
+
+let last = performance.now();
+let time = 0;
+let firstFrame = true;
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  time += dt;
+  current = reduced ? target : current + (target - current) * (1 - Math.exp(-dt * 5));
+  if (canvas.style.visibility !== 'hidden') {
+    update(current, time);
+    renderer.render(scene, camera);
+  }
+  sceneEls.forEach(st => {
+    if (!st.visible) return;
+    st.ctx.clearRect(0, 0, st.w, st.h);
+    st.def.draw(st.ctx, st.w, st.h, time * st.boost, dt * st.boost, st.s);
+  });
+  if (firstFrame) {
+    firstFrame = false;
+    loaderBar.style.width = '100%';
+    setTimeout(() => loader.classList.add('done'), 500);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Northbound Coffee Roasters — From bean to cup</title>
 <meta name="description" content="Small-batch roasted coffee, single-origin beans, fresh bakes and a slow morning. Scroll to watch a cup come to life.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
