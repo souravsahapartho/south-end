@@ -311,6 +311,13 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
 #foot .cta-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px -10px rgba(214,170,106,.75)}
 #foot .cta-btn:hover svg{transform:translateX(4px)}
 #foot .cols a[role=button]{cursor:default}
+#story,#scene{touch-action:pan-y}
+#story{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html.grab,html.grab *{cursor:grabbing!important}
+@media (hover:hover){#story{cursor:grab}#story a,#story button{cursor:pointer}}
+.drag-hint{position:fixed;left:50%;top:76px;transform:translate(-50%,-6px);padding:8px 16px;border-radius:999px;font-size:12.5px;letter-spacing:.04em;color:#f3e7d6;background:rgba(18,10,6,.58);border:1px solid rgba(243,231,214,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;z-index:25;white-space:nowrap}
+.drag-hint.show{opacity:1;transform:translate(-50%,0)}
+.lite .drag-hint{display:none}
 </style>
 </head>
 <body>
@@ -331,6 +338,7 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;c
   <button class="burger" id="burger" aria-label="Menu"><i></i></button>
 </header>
 
+<div class="drag-hint" id="dragHint">Drag to turn the cup</div>
 <div class="snd-hint" id="sndHint">Tap anywhere for sound</div>
 
 <canvas id="scene"></canvas>
@@ -1253,9 +1261,9 @@ function update(p, t) {
   const th1 = 0.8 * ease(seg(p, 0.47, 0.51)) * (1 - ease(seg(p, 0.59, 0.62)));
   const th2 = 0.7 * ease(seg(p, 0.79, 0.83)) * (1 - ease(seg(p, 0.92, 0.945)));
   const pa2 = seg(p, 0.82, 0.92);
-  const wig = Math.sin(pa2 * Math.PI * 5) * 0.3 * Math.sin(pa2 * Math.PI) * dip;
+  const wig = Math.sin(pa2 * Math.PI * 5) * 0.22 * Math.sin(pa2 * Math.PI) * dip;
   pitcher.visible = pitIn > 0.01;
-  pitcher.position.set(0.4 + wig + (1 - pitIn) * 3, lerp(2.35, 1.95, dip) + (1 - pitIn) * 1.4, 0);
+  pitcher.position.set(0.4 + wig + (1 - pitIn) * 3, lerp(2.35, 2.5, dip) + (1 - pitIn) * 1.4, 0);
   pitcher.rotation.z = Math.max(th1, th2);
   const inA = p < 0.7;
   const mf = inA ? seg(p, 0.495, 0.515) : seg(p, 0.825, 0.845);
@@ -2057,10 +2065,61 @@ let last = performance.now();
 let time = 0;
 let firstFrame = true;
 let fpsAcc = 0, fpsN = 0;
+let yaw = 0, yawT = 0, yawV = 0, dragId = null, lastX = 0, lastT = 0, dragged = false, hintT = 0;
+const dragHint = document.getElementById('dragHint');
+const spinOK = e => {
+  if (e.target.closest && e.target.closest('a,button,input,textarea,select,label,header,nav,[role=button]')) return false;
+  const r = story.getBoundingClientRect();
+  return r.top < window.innerHeight * 0.4 && r.bottom > window.innerHeight * 0.6;
+};
+function spin(dt) {
+  if (dragId === null) {
+    yawT += yawV * dt;
+    yawV *= Math.exp(-dt * 2.6);
+    if (Math.abs(yawV) < 0.002) yawV = 0;
+  }
+  yaw += (yawT - yaw) * (1 - Math.exp(-dt * (dragId === null ? 10 : 24)));
+  rig.rotation.y = yaw;
+  if (dragHint) {
+    if (!dragged && current > 0.03 && current < 0.95) hintT += dt;
+    dragHint.classList.toggle('show', !dragged && hintT > 2 && hintT < 9);
+  }
+}
+window.addEventListener('pointerdown', e => {
+  if (dragId !== null || (e.pointerType === 'mouse' && e.button !== 0) || !spinOK(e)) return;
+  dragId = e.pointerId;
+  lastX = e.clientX;
+  lastT = performance.now();
+  yawV = 0;
+  document.documentElement.classList.add('grab');
+});
+window.addEventListener('pointermove', e => {
+  if (e.pointerId !== dragId) return;
+  const now = performance.now();
+  const dx = e.clientX - lastX;
+  const sec = Math.max(1, now - lastT) / 1000;
+  lastX = e.clientX;
+  lastT = now;
+  const d = dx * 0.0095;
+  yawT += d;
+  yawV += (d / sec - yawV) * 0.4;
+  if (!dragged && Math.abs(dx) > 2) dragged = true;
+}, { passive: true });
+const endSpin = e => {
+  if (e.pointerId !== dragId) return;
+  dragId = null;
+  document.documentElement.classList.remove('grab');
+  if (performance.now() - lastT > 90) yawV = 0;
+  yawV = Math.max(-8, Math.min(8, yawV));
+};
+window.addEventListener('pointerup', endSpin);
+window.addEventListener('pointercancel', endSpin);
+
 function frameBody(now) {
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
   last = now;
   time += dt;
+  spin(dt);
   current = reduced ? target : current + (target - current) * (1 - Math.exp(-dt * 7));
   Snd.tick(current, dt, time, introMode === 'run' ? time : -1);
   if (canvas.style.visibility !== 'hidden') {
