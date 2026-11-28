@@ -560,7 +560,12 @@ loaderBar.style.width = '35%';
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 const LOW = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
-let pr = Math.min(window.devicePixelRatio, LOW ? 1.25 : window.innerWidth < 700 ? 1.5 : 2);
+const gl0 = renderer.getContext();
+const MSAA = !!(gl0.getContextAttributes && gl0.getContextAttributes().antialias);
+const PR_MAX = LOW ? 1.75 : 2;
+const PR_MIN = MSAA ? 1.25 : 1.75;
+let pr = Math.max(Math.min(window.devicePixelRatio || 1, PR_MAX), Math.min(PR_MIN, window.devicePixelRatio || 1));
+let slow = 0;
 renderer.setPixelRatio(pr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
@@ -683,7 +688,7 @@ surfCanvas.width = surfCanvas.height = S;
 const sg = surfCanvas.getContext('2d');
 const surfTex = new THREE.CanvasTexture(surfCanvas);
 surfTex.colorSpace = THREE.SRGBColorSpace;
-surfTex.anisotropy = 2;
+surfTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 const cap = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshStandardMaterial({ map: surfTex, roughness: 0.3, metalness: 0 }));
 cap.rotation.x = -Math.PI / 2;
 cup.add(cap);
@@ -2268,8 +2273,10 @@ function frameBody(now) {
     const avg = fpsAcc / fpsN;
     fpsAcc = 0;
     fpsN = 0;
-    if (time > 2 && avg > 0.026 && pr > 0.8) {
-      pr = Math.max(0.8, pr - 0.2);
+    slow = time > 4 && avg > 0.036 ? slow + 1 : 0;
+    if (slow >= 3 && pr > Math.min(PR_MIN, window.devicePixelRatio || 1)) {
+      pr = Math.max(Math.min(PR_MIN, window.devicePixelRatio || 1), pr - 0.25);
+      slow = 0;
       renderer.setPixelRatio(pr);
       renderer.setSize(window.innerWidth, window.innerHeight, false);
     }
