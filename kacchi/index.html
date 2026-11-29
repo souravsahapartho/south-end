@@ -38,11 +38,14 @@ body{background:radial-gradient(120% 90% at 50% 40%,#fff6e2 0%,#fbe7bd 55%,#f6d4
 a{color:inherit;text-decoration:none}
 .bn,.gal{font-family:'Galada','Hind Siliguri',cursive}
 #progress{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--red),var(--saf));z-index:60}
-header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) clamp(16px,4vw,44px) 12px;background:linear-gradient(#fbf0d9f2,#fbf0d900)}
-.brand{font-family:'Galada','Hind Siliguri',cursive;font-size:clamp(30px,7.5vw,44px);line-height:1.1;color:var(--red);position:relative;display:inline-block;text-shadow:2px 2px 0 #f2a30c66}
-.brand i{display:none}
+header{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(1180px,calc(100vw - 20px));z-index:50;display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px clamp(14px,2.4vw,24px);background:rgba(255,250,240,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:2px solid var(--ink);border-radius:999px;box-shadow:4px 4px 0 var(--red)}
+.brand{display:inline-flex;align-items:center;gap:8px;font-family:'Galada','Hind Siliguri',cursive;line-height:1.15;white-space:nowrap}
+.brand .b1{font-size:clamp(26px,6.2vw,36px);color:var(--red);text-shadow:2px 2px 0 #f2a30c}
+.brand .b2{font-size:clamp(20px,4.6vw,27px);color:#fbf0d9;background:var(--ink);padding:0 12px 2px;border-radius:12px;transform:rotate(-3deg);box-shadow:2px 2px 0 var(--saf)}
+footer .brand .b1{font-size:clamp(46px,12vw,80px);text-shadow:3px 3px 0 #fbf0d9}
+footer .brand .b2{font-size:clamp(34px,8.6vw,58px);background:var(--saf);color:var(--ink);box-shadow:3px 3px 0 var(--red)}
 header nav{display:flex;gap:clamp(10px,2.2vw,26px);align-items:center;font-size:14px;font-weight:600;color:var(--ink)}
-header nav a{padding:7px 14px;border-radius:999px;transition:background .3s,color .3s}
+header nav a{padding:8px 16px;border-radius:999px;transition:background .3s,color .3s}
 header nav a:hover{background:var(--ink);color:#fbf0d9}
 header nav a.pill{background:var(--red);color:#fff}
 @media(max-width:640px){header nav .hide-s{display:none}}
@@ -64,7 +67,7 @@ header nav a.pill{background:var(--red);color:#fff}
 #dots button{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);background:transparent;padding:0;cursor:pointer;transition:all .3s}
 #dots button.on{background:var(--red);border-color:var(--red);transform:scale(1.4)}
 @media(max-width:640px){#dots{display:none}}
-#hint{position:fixed;z-index:5;left:50%;top:74px;transform:translateX(-50%);font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);transition:opacity .6s}
+#hint{position:fixed;z-index:5;left:50%;top:84px;transform:translateX(-50%);font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);transition:opacity .6s}
 #hint.hide{opacity:0}
 @media(min-width:900px){
   #panel{top:50%;bottom:auto;margin-top:-170px;transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
@@ -73,6 +76,8 @@ header nav a.pill{background:var(--red);color:#fff}
   #hint{left:auto;right:clamp(24px,5vw,72px);top:auto;bottom:24px;transform:none}
 }
 @media(max-width:899px){#panel p{max-width:none}}
+@media(min-width:600px) and (max-width:899px){#panel{width:min(600px,calc(100vw - 56px));left:calc(50% - min(300px,50vw - 28px));bottom:clamp(28px,5vh,56px);padding:26px 30px}#panel h2{font-size:clamp(34px,5.4vw,46px)}#panel p{font-size:17px}}
+@media(max-width:380px){#panel{padding:14px 16px}#panel h2{font-size:26px}}
 @media(max-width:899px) and (min-aspect-ratio:1/1){#panel{width:min(420px,48vw)}}
 main{position:relative;z-index:3;background:var(--bg)}
 section.blk{padding:clamp(70px,12vw,150px) clamp(18px,5vw,72px)}
@@ -100,7 +105,6 @@ section.blk{padding:clamp(70px,12vw,150px) clamp(18px,5vw,72px)}
 .cta{display:inline-flex;align-items:center;gap:10px;margin-top:28px;padding:16px 32px;border-radius:999px;background:var(--red);color:#fff;border:2px solid var(--ink);font-weight:700;letter-spacing:.04em;font-size:15px;box-shadow:5px 5px 0 var(--ink);transition:transform .3s,box-shadow .3s}
 .cta:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink)}
 footer{position:relative;z-index:3;background:var(--ink);color:#fbf0d9;padding:clamp(50px,8vw,90px) clamp(18px,5vw,72px) 40px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
-footer .brand{font-size:clamp(44px,11vw,76px);color:#f2a30c;text-shadow:3px 3px 0 #c4161c}
 footer .note{color:#d9c3a3;font-size:13px;max-width:60ch;line-height:1.7}
 footer .legal{display:flex;flex-direction:column;align-items:center;gap:6px;color:#d9c3a3}
 footer .legal>span{display:block;white-space:nowrap}
@@ -115,7 +119,7 @@ footer .top:hover{background:#fbf0d9;color:var(--ink)}
 <body>
 <div id="progress"></div>
 <header>
-  <a class="brand" href="/kacchi">কাচ্চি শাশুড়ি</a>
+  <a class="brand" href="/kacchi"><span class="b1">কাচ্চি</span><span class="b2">শাশুড়ি</span></a>
   <nav><a class="hide-s" href="#menu">Menu</a><a class="hide-s" href="#visit">Visit</a><a class="pill" href="/">South End</a></nav>
 </header>
 <div id="ghost" class="gal" aria-hidden="true"></div>
@@ -162,7 +166,7 @@ footer .top:hover{background:#fbf0d9;color:var(--ink)}
   </section>
 </main>
 <footer>
-  <a class="brand" href="/kacchi">কাচ্চি শাশুড়ি</a>
+  <a class="brand" href="/kacchi"><span class="b1">কাচ্চি</span><span class="b2">শাশুড়ি</span></a>
   <p class="note">A concept page by South End, inspired by Dhaka's kacchi culture. It is not affiliated with any restaurant or brand.</p>
   <div class="legal"><span class="copy">© <span id="year"></span> কাচ্চি শাশুড়ি</span><span class="by">Developed by <a href="https://vantyr.sourav.com.bd" target="_blank" rel="noopener">Vantyr</a></span></div>
   <a class="top" href="#" id="toTop">Back to top ↑</a>
@@ -305,8 +309,8 @@ function cookedTex() {
 const riceMap = riceTex();
 const cookedMap = cookedTex();
 
-const copper = new THREE.MeshStandardMaterial({ color: 0xb9692a, metalness: 1, roughness: 0.3, side: THREE.DoubleSide });
-const copperDark = new THREE.MeshStandardMaterial({ color: 0x4a2410, metalness: 0.7, roughness: 0.55, side: THREE.DoubleSide });
+const copper = new THREE.MeshStandardMaterial({ color: 0xe08a45, metalness: 0.9, roughness: 0.34, side: THREE.DoubleSide });
+const copperDark = new THREE.MeshStandardMaterial({ color: 0x7a3d1c, metalness: 0.6, roughness: 0.5, side: THREE.DoubleSide });
 const ceramic = new THREE.MeshPhysicalMaterial({ color: 0xf6f0e4, roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
 const goldM = new THREE.MeshStandardMaterial({ color: 0xd8a940, metalness: 1, roughness: 0.28 });
 
@@ -316,7 +320,7 @@ ground.position.y = -0.01;
 ground.receiveShadow = true;
 rig.add(ground);
 
-const O = [[0.02, 0], [0.5, 0.01], [0.9, 0.12], [1.25, 0.45], [1.45, 0.85], [1.47, 1.2], [1.36, 1.46], [1.3, 1.6]];
+const O = [[0.02, 0], [0.55, 0.01], [1.0, 0.12], [1.38, 0.45], [1.58, 0.95], [1.56, 1.45], [1.3, 1.92], [1.08, 2.16], [1.15, 2.3], [1.2, 2.36]];
 const I = O.map(([r, y]) => [Math.max(0.01, r - 0.075), y + 0.06]);
 const rin = y => {
   if (y <= I[0][1]) return I[0][0];
@@ -330,34 +334,34 @@ const potOuter = new THREE.Mesh(new THREE.LatheGeometry(O.map(p => new THREE.Vec
 potOuter.castShadow = true;
 potOuter.receiveShadow = true;
 potGroup.add(potOuter);
-const potInner = new THREE.Mesh(new THREE.LatheGeometry(I.slice(0, 7).map(p => new THREE.Vector2(p[0], p[1])), 72), copperDark);
+const potInner = new THREE.Mesh(new THREE.LatheGeometry(I.slice(0, 9).map(p => new THREE.Vector2(p[0], p[1])), 72), copperDark);
 potGroup.add(potInner);
-const potRim = new THREE.Mesh(new THREE.TorusGeometry(1.33, 0.06, 14, 72), copper);
+const potRim = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.07, 14, 72), copper);
 potRim.rotation.x = Math.PI / 2;
-potRim.position.y = 1.62;
+potRim.position.y = 2.37;
 potGroup.add(potRim);
 for (const s of [-1, 1]) {
   const lug = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 10, 24), copper);
-  lug.position.set(s * 1.5, 1.28, 0);
+  lug.position.set(s * 1.66, 1.5, 0);
   lug.rotation.y = Math.PI / 2;
   potGroup.add(lug);
 }
-const band = new THREE.Mesh(new THREE.TorusGeometry(1.465, 0.022, 8, 72), goldM);
+const band = new THREE.Mesh(new THREE.TorusGeometry(1.585, 0.026, 8, 72), goldM);
 band.rotation.x = Math.PI / 2;
-band.position.y = 1.0;
+band.position.y = 0.97;
 potGroup.add(band);
 
 const lid = new THREE.Group();
-const lidBody = new THREE.Mesh(new THREE.LatheGeometry([[0.01, 0.34], [0.2, 0.33], [0.7, 0.22], [1.2, 0.08], [1.43, 0.0]].map(p => new THREE.Vector2(p[0], p[1])), 72), copper);
+const lidBody = new THREE.Mesh(new THREE.LatheGeometry([[0.01, 0.46], [0.2, 0.45], [0.6, 0.34], [1.0, 0.13], [1.28, 0.0]].map(p => new THREE.Vector2(p[0], p[1])), 72), copper);
 lidBody.castShadow = true;
 lid.add(lidBody);
 const knob = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), copper);
-knob.position.y = 0.42;
+knob.position.y = 0.56;
 lid.add(knob);
 const knobBase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 0.1, 16), copper);
-knobBase.position.y = 0.34;
+knobBase.position.y = 0.47;
 lid.add(knobBase);
-const dough = new THREE.Mesh(new THREE.TorusGeometry(1.37, 0.06, 12, 72), new THREE.MeshStandardMaterial({ color: 0xd8b98a, roughness: 0.92 }));
+const dough = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.07, 12, 72), new THREE.MeshStandardMaterial({ color: 0xd8b98a, roughness: 0.92 }));
 dough.rotation.x = Math.PI / 2;
 dough.position.y = 0.005;
 lid.add(dough);
@@ -373,12 +377,12 @@ function makeFill(y0, y1, mat) {
   return new THREE.LatheGeometry(pts, 64);
 }
 const gravyMat = new THREE.MeshPhysicalMaterial({ color: 0xe6d3a8, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.35 });
-const gravyWall = new THREE.Mesh(makeFill(0.12, 0.52), gravyMat);
+const gravyWall = new THREE.Mesh(makeFill(0.12, 0.72), gravyMat);
 potGroup.add(gravyWall);
 const gravyTop = new THREE.Mesh(new THREE.CircleGeometry(1, 48), gravyMat);
 gravyTop.rotation.x = -Math.PI / 2;
-gravyTop.position.y = 0.52;
-gravyTop.scale.setScalar(rin(0.52) - 0.015);
+gravyTop.position.y = 0.72;
+gravyTop.scale.setScalar(rin(0.72) - 0.015);
 potGroup.add(gravyTop);
 
 const riceWallMat = new THREE.MeshStandardMaterial({ map: riceMap, roughness: 0.55, side: THREE.DoubleSide });
@@ -387,7 +391,7 @@ const riceTopMap = riceMap.clone();
 riceTopMap.repeat.set(2.6, 2.6);
 riceTopMap.needsUpdate = true;
 const riceTopMat = new THREE.MeshStandardMaterial({ map: riceTopMap, roughness: 0.5 });
-let riceWall = new THREE.Mesh(makeFill(0.52, 0.53, riceWallMat), riceWallMat);
+let riceWall = new THREE.Mesh(makeFill(0.72, 0.73, riceWallMat), riceWallMat);
 potGroup.add(riceWall);
 const riceTop = new THREE.Mesh(new THREE.CircleGeometry(1, 56), riceTopMat);
 riceTop.rotation.x = -Math.PI / 2;
@@ -401,7 +405,7 @@ function setLevel(lv) {
   if (Math.abs(lv - fillLevel) < 0.004) return;
   fillLevel = lv;
   riceWall.geometry.dispose();
-  riceWall.geometry = makeFill(0.52, Math.max(0.53, lv));
+  riceWall.geometry = makeFill(0.72, Math.max(0.73, lv));
   const R = rin(lv) - 0.015;
   riceTop.position.y = lv;
   riceTop.scale.setScalar(R);
@@ -409,8 +413,8 @@ function setLevel(lv) {
   cooked.scale.setScalar(R);
   grainGroup.position.y = lv;
   grainGroup.scale.setScalar(R * 0.93);
-  riceTop.visible = riceWall.visible = cooked.visible = lv > 0.53;
-  grainGroup.visible = lv > 0.55;
+  riceTop.visible = riceWall.visible = cooked.visible = lv > 0.73;
+  grainGroup.visible = lv > 0.75;
 }
 
 const dm = new THREE.Object3D();
@@ -633,7 +637,7 @@ function makeSteam(n, rad) {
   return p;
 }
 const steamPot = makeSteam(small ? 90 : 150, 1.0);
-steamPot.position.y = 1.7;
+steamPot.position.y = 2.45;
 potGroup.add(steamPot);
 
 const fireGroup = new THREE.Group();
@@ -980,12 +984,12 @@ const STEPS = [
 const BS = [0, 0.075, 0.19, 0.30, 0.40, 0.50, 0.60, 0.70, 0.78, 0.86, 0.93, 1];
 
 const K = [
-  { p: 0.0, az: 0.5, el: 0.48, d: 9.4, ty: 1.0 },
-  { p: 0.09, az: 0.15, el: 0.88, d: 7.8, ty: 0.9 },
-  { p: 0.245, az: -0.3, el: 1.0, d: 7.4, ty: 1.0 },
-  { p: 0.33, az: 0.4, el: 0.5, d: 9.2, ty: 1.0 },
-  { p: 0.45, az: 0.9, el: 0.26, d: 8.8, ty: 0.8 },
-  { p: 0.55, az: 0.1, el: 1.08, d: 7.0, ty: 1.35 },
+  { p: 0.0, az: 0.5, el: 0.42, d: 11.2, ty: 1.25 },
+  { p: 0.09, az: 0.15, el: 1.0, d: 9.0, ty: 1.35 },
+  { p: 0.245, az: -0.3, el: 1.18, d: 8.6, ty: 1.55 },
+  { p: 0.33, az: 0.4, el: 0.45, d: 11.0, ty: 1.3 },
+  { p: 0.45, az: 0.9, el: 0.24, d: 10.4, ty: 1.0 },
+  { p: 0.55, az: 0.1, el: 1.2, d: 8.2, ty: 2.1 },
   { p: 0.65, az: 0.25, el: 0.7, d: 9.6, ty: 0.45 },
   { p: 0.74, az: 0.15, el: 0.26, d: 6.4, ty: 1.0 },
   { p: 0.82, az: -0.1, el: 0.3, d: 6.4, ty: 1.0 },
@@ -1126,7 +1130,7 @@ function update(dt) {
   potGroup.position.x = -potOut * 7;
   const a1 = ease(seg(ps, 0.06, 0.1)), a2 = ease(seg(ps, 0.295, 0.345)), a3 = ease(seg(ps, 0.505, 0.56));
   const lidAmt = a1 * (1 - a2) + a3;
-  lid.position.set(lidAmt * 2.7, 1.62 + lidAmt * 2.0, -lidAmt * 1.1);
+  lid.position.set(lidAmt * 2.7, 2.37 + lidAmt * 2.0, -lidAmt * 1.1);
   lid.rotation.set(lidAmt * 0.6, lidAmt * 1.2, lidAmt * 0.5);
   const dg = ease(seg(ps, 0.335, 0.37));
   dough.visible = dg > 0.01;
@@ -1138,14 +1142,14 @@ function update(dt) {
     m.m.visible = tt > 0.001;
     const fall = (1 - tt) * (1 - tt);
     const bounce = Math.abs(Math.sin(tt * 9)) * 0.05 * (1 - tt) * tt * 4;
-    m.m.position.set(m.x, 0.62 + fall * 3.8 + bounce, m.z);
+    m.m.position.set(m.x, 0.84 + fall * 4.2 + bounce, m.z);
     m.m.rotation.set(fall * 4, m.ry + fall * 2, fall * 3 + m.rz * 0);
   });
   potatoes.forEach((m, i) => {
     const tt = seg(ps, 0.12 + i * 0.012, 0.165 + i * 0.012);
     m.m.visible = tt > 0.001;
     const fall = (1 - tt) * (1 - tt);
-    m.m.position.set(m.x, 0.62 + fall * 3.8, m.z);
+    m.m.position.set(m.x, 0.84 + fall * 4.2, m.z);
     m.m.rotation.set(fall * 3, m.ry + fall * 2, fall * 2);
   });
   const spOn = ps > 0.085 && ps < 0.215;
@@ -1154,21 +1158,21 @@ function update(dt) {
     for (let i = 0; i < spN; i++) {
       const s = spSeed[i];
       const ct = seg(ps, 0.1 + s.d * 0.05, 0.17 + s.d * 0.05);
-      spPos[i * 3] = s.x; spPos[i * 3 + 1] = lerp(3.4, 0.56, ct * ct * (3 - 2 * ct)); spPos[i * 3 + 2] = s.z;
+      spPos[i * 3] = s.x; spPos[i * 3 + 1] = lerp(4.0, 0.76, ct * ct * (3 - 2 * ct)); spPos[i * 3 + 2] = s.z;
     }
     spGeo.attributes.position.needsUpdate = true;
     spices.material.opacity = 1 - seg(ps, 0.17, 0.205);
   }
   const rise = ease(seg(ps, 0.205, 0.255));
-  setLevel(lerp(0.52, 1.28, rise));
+  setLevel(lerp(0.72, 1.95, rise));
   const stOn = ps > 0.2 && ps < 0.262;
   stream.visible = stOn;
   if (stOn) {
-    const lv = lerp(0.52, 1.28, rise);
+    const lv = lerp(0.72, 1.95, rise);
     for (let i = 0; i < streamN; i++) {
       const s = stSeed[i];
       const fr = (t * 1.7 + s.s) % 1;
-      const y = lerp(3.8, lv + 0.04, fr);
+      const y = lerp(4.6, lv + 0.04, fr);
       const sp = (1 - fr) * 0.2 + 0.02;
       dm.rotation.order = 'XYZ';
       dm.position.set(Math.cos(s.a) * s.r * (1 - fr * 0.3) + Math.sin(s.rx + t * 3) * sp, y, Math.sin(s.a) * s.r * (1 - fr * 0.3));
@@ -1180,8 +1184,8 @@ function update(dt) {
     stream.instanceMatrix.needsUpdate = true;
   }
   placeTop(seg(ps, 0.255, 0.3));
-  topGroup.position.y = 1.28;
-  topGroup.scale.set(rin(1.28) * 0.93, 1, rin(1.28) * 0.93);
+  topGroup.position.y = 1.95;
+  topGroup.scale.set(rin(1.95) * 0.93, 1, rin(1.95) * 0.93);
   const ck = ease(seg(ps, 0.4, 0.5));
   cooked.material.opacity = ck * 0.9;
   grainMat.color.lerpColors(whiteC, warmC, ck);
