@@ -1013,15 +1013,25 @@ const sGeo = new THREE.TubeGeometry(spoonCurve, sSeg, 0.04, sRad, false);
 }
 spoon.add(new THREE.Mesh(sGeo, spoonMat));
 
-const skin = new THREE.MeshPhysicalMaterial({ color: 0xe2b08a, roughness: 0.52, metalness: 0, sheen: 0.6, sheenColor: new THREE.Color(0xffc9a8), sheenRoughness: 0.5, clearcoat: 0.12, clearcoatRoughness: 0.6 });
+const skin = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.62, metalness: 0, emissive: 0x3a1308, emissiveIntensity: 0.32, sheen: 0.7, sheenColor: new THREE.Color(0xff9f86), sheenRoughness: 0.55, clearcoat: 0.08, clearcoatRoughness: 0.7 });
+const cBase = new THREE.Color(0xdca682), cTip = new THREE.Color(0xe79f8d), cJoint = new THREE.Color(0xc48668), cKnuckle = new THREE.Color(0xe0997f);
+function tint(g, c) {
+  const n = g.attributes.position.count;
+  const a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  return g;
+}
 const skinDeep = new THREE.MeshStandardMaterial({ color: 0xd49c79, roughness: 0.75 });
-const nailMat = new THREE.MeshPhysicalMaterial({ color: 0xf2d3c4, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+const nailMat = new THREE.MeshPhysicalMaterial({ color: 0xeeb7a8, roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.25 });
 const cuffMat = new THREE.MeshStandardMaterial({ color: 0xece6dc, roughness: 0.9 });
 const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x2b221d, roughness: 0.88 });
-function taper(curve, prof, seg, rad) {
+function taper(curve, prof, seg, rad, colFn) {
   const g = new THREE.TubeGeometry(curve, seg, 1, rad, false);
   const p = g.attributes.position;
   const v = new V3();
+  const col = new Float32Array((seg + 1) * (rad + 1) * 3);
+  const tc = new THREE.Color();
   for (let i = 0; i <= seg; i++) {
     const c = curve.getPointAt(i / seg);
     const k = prof(i / seg);
@@ -1029,33 +1039,37 @@ function taper(curve, prof, seg, rad) {
       const idx = i * (rad + 1) + j;
       v.fromBufferAttribute(p, idx).sub(c);
       p.setXYZ(idx, c.x + v.x * k, c.y + v.y * k, c.z + v.z * k);
+      colFn(i / seg, tc);
+      col[idx * 3] = tc.r; col[idx * 3 + 1] = tc.g; col[idx * 3 + 2] = tc.b;
     }
   }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
   return g;
 }
 const hand = new THREE.Group();
 const hg = new THREE.Group();
 hand.add(hg);
+const bump = (u, c, w) => Math.exp(-Math.pow((u - c) / w, 2));
+function fingerCol(u, out) {
+  out.copy(cBase);
+  out.lerp(cKnuckle, bump(u, 0.04, 0.12) * 0.6);
+  out.lerp(cJoint, Math.min(1, bump(u, 0.36, 0.022) + bump(u, 0.68, 0.022)) * 0.75);
+  out.lerp(cTip, Math.max(0, (u - 0.8) / 0.2) * 0.7);
+}
 function addTube(pts, r0, r1, mat, belly) {
   const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5);
-  const prof = u => (r0 + (r1 - r0) * u) * (1 + (belly || 0) * Math.sin(Math.PI * u));
-  hg.add(new THREE.Mesh(taper(curve, prof, 36, 18), mat));
-  const a = new THREE.Mesh(new THREE.SphereGeometry(r0, 18, 14), mat);
+  const prof = u => (r0 + (r1 - r0) * u) * (1 + (belly || 0) * Math.sin(Math.PI * u) + 0.05 * bump(u, 0.36, 0.07) + 0.05 * bump(u, 0.68, 0.07));
+  hg.add(new THREE.Mesh(taper(curve, prof, 48, 20, fingerCol), mat));
+  const a = new THREE.Mesh(tint(new THREE.SphereGeometry(r0, 18, 14), cBase), mat);
   a.position.copy(pts[0]);
-  const b = new THREE.Mesh(new THREE.SphereGeometry(r1, 18, 14), mat);
+  const bc = new THREE.Color().copy(cBase).lerp(cTip, 0.7);
+  const b = new THREE.Mesh(tint(new THREE.SphereGeometry(r1 * 1.02, 18, 14), bc), mat);
   b.position.copy(pts[pts.length - 1]);
   hg.add(a, b);
   return curve;
 }
-function crease(c, u, r) {
-  const p = c.getPointAt(u);
-  const t = c.getTangentAt(u);
-  const m = new THREE.Mesh(new THREE.TorusGeometry(r * 0.985, 0.0045, 6, 24), skinDeep);
-  m.position.copy(p);
-  m.quaternion.setFromUnitVectors(new V3(0, 0, 1), t);
-  hg.add(m);
-}
+function crease() {}
 function nailAt(p, n, w, l) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), nailMat);
   m.scale.set(w, w * 0.32, l);
@@ -1063,15 +1077,11 @@ function nailAt(p, n, w, l) {
   m.quaternion.setFromUnitVectors(new V3(0, 1, 0), n.clone().normalize());
   hg.add(m);
 }
-const palmShape = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 22), skin);
+const palmShape = new THREE.Mesh(tint(new THREE.SphereGeometry(1, 32, 22), cBase), skin);
 palmShape.scale.set(0.36, 0.1, 0.3);
 palmShape.position.set(0.3, 0, 0.0);
 hg.add(palmShape);
-const knuck = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), skin);
-knuck.scale.set(0.12, 0.1, 0.3);
-knuck.position.set(0.58, 0.01, 0.0);
-hg.add(knuck);
-const heelP = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), skin);
+const heelP = new THREE.Mesh(tint(new THREE.SphereGeometry(1, 20, 14), cBase), skin);
 heelP.scale.set(0.2, 0.1, 0.22);
 heelP.position.set(0.04, -0.01, -0.07);
 hg.add(heelP);
@@ -1085,9 +1095,6 @@ FD.forEach((f, i) => {
   const pts = f.pts.map(p => new V3(p[0], p[1], p[2]));
   const c = addTube(pts, f.r, f.r * 0.7, skin, 0.03);
   [0.36, 0.68].forEach(u => crease(c, u, f.r * (1.02 - u * 0.2)));
-  const k = new THREE.Mesh(new THREE.SphereGeometry(f.r * 1.1, 18, 14), skin);
-  k.position.copy(pts[0]);
-  hg.add(k);
   const tp = pts[pts.length - 1];
   const tg = c.getTangentAt(1);
   const nrm = new V3(0, 1, 0).addScaledVector(tg, -0.4);
@@ -1097,7 +1104,7 @@ const thumbPts = [new V3(0.16, 0.0, -0.3), new V3(0.42, 0.04, -0.4), new V3(0.7,
 const thumbC = addTube(thumbPts, 0.098, 0.072, skin, 0.05);
 crease(thumbC, 0.7, 0.078);
 nailAt(new V3(0.93, 0.1, -0.25), new V3(0, 1, 0.1), 0.05, 0.07);
-const wristC = new THREE.Mesh(taper(new THREE.CatmullRomCurve3([new V3(0.1, 0, 0), new V3(-0.3, 0.0, 0.0), new V3(-0.7, 0.0, 0.0)]), u => 0.17 + 0.02 * u, 16, 28), skin);
+const wristC = new THREE.Mesh(taper(new THREE.CatmullRomCurve3([new V3(0.1, 0, 0), new V3(-0.3, 0.0, 0.0), new V3(-0.7, 0.0, 0.0)]), u => 0.17 + 0.02 * u, 16, 28, (u, o) => o.copy(cBase)), skin);
 hg.add(wristC);
 const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.36, 28, 1, true), cuffMat);
 cuff.rotation.z = Math.PI / 2;
