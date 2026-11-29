@@ -1085,25 +1085,35 @@ const heelP = new THREE.Mesh(tint(new THREE.SphereGeometry(1, 20, 14), cBase), s
 heelP.scale.set(0.2, 0.1, 0.22);
 heelP.position.set(0.04, -0.01, -0.07);
 hg.add(heelP);
-const FD = [
-  { z: -0.17, r: 0.072, pts: [[0.6, 0.02, -0.17], [0.86, 0.03, -0.18], [1.02, -0.07, -0.18], [1.06, -0.2, -0.18]] },
-  { z: -0.05, r: 0.076, pts: [[0.6, 0.0, -0.05], [0.9, -0.02, -0.05], [1.06, -0.14, -0.05], [1.06, -0.3, -0.04]] },
-  { z: 0.07, r: 0.07, pts: [[0.6, 0.0, 0.07], [0.84, -0.03, 0.08], [0.9, -0.17, 0.08], [0.76, -0.27, 0.09]] },
-  { z: 0.18, r: 0.06, pts: [[0.58, 0.0, 0.18], [0.76, -0.03, 0.19], [0.8, -0.14, 0.2], [0.68, -0.22, 0.2]] }
+const fingerSpec = [
+  { z: -0.17, r: 0.066, L: [0.26, 0.165, 0.125], a: [0.3, 0.55, 0.3], sp: -0.06 },
+  { z: -0.055, r: 0.07, L: [0.29, 0.185, 0.135], a: [0.55, 0.95, 0.5], sp: -0.015 },
+  { z: 0.065, r: 0.064, L: [0.265, 0.17, 0.125], a: [0.75, 1.15, 0.6], sp: 0.03 },
+  { z: 0.175, r: 0.054, L: [0.21, 0.125, 0.1], a: [0.95, 1.2, 0.6], sp: 0.07 }
 ];
-FD.forEach((f, i) => {
-  const pts = f.pts.map(p => new V3(p[0], p[1], p[2]));
-  const c = addTube(pts, f.r, f.r * 0.7, skin, 0.03);
-  [0.36, 0.68].forEach(u => crease(c, u, f.r * (1.02 - u * 0.2)));
-  const tp = pts[pts.length - 1];
-  const tg = c.getTangentAt(1);
-  const nrm = new V3(0, 1, 0).addScaledVector(tg, -0.4);
-  nailAt(tp.clone().addScaledVector(new V3(0, 1, 0), f.r * 0.45).addScaledVector(tg, -f.r * 0.5), new V3(0.25, 1, 0).add(nrm), f.r * 0.62, f.r * 0.85);
+const rotXY = (d, ang) => new V3(d.x * Math.cos(-ang) - d.y * Math.sin(-ang), d.x * Math.sin(-ang) + d.y * Math.cos(-ang), d.z);
+const tips = [];
+fingerSpec.forEach(f => {
+  let p = new V3(0.6 - Math.abs(f.z) * 0.1, 0.0, f.z);
+  const pts = [p.clone()];
+  let tot = 0;
+  let dir = new V3(1, 0, f.sp).normalize();
+  for (let j = 0; j < 3; j++) {
+    tot += f.a[j];
+    const d = rotXY(dir, tot);
+    p = p.clone().addScaledVector(d, f.L[j]);
+    pts.push(p.clone());
+  }
+  const c = addTube(pts, f.r, f.r * 0.68, skin, 0.0);
+  const last = pts[3].clone().sub(pts[2]).normalize();
+  const nrm = new V3(-last.y, last.x, 0);
+  tips.push(pts[3].clone());
+  nailAt(pts[3].clone().addScaledVector(last, -f.r * 0.7).addScaledVector(nrm, f.r * 0.78), nrm, f.r * 0.52, f.r * 0.78);
 });
-const thumbPts = [new V3(0.16, 0.0, -0.3), new V3(0.42, 0.04, -0.4), new V3(0.7, 0.09, -0.34), new V3(0.92, 0.04, -0.24)];
-const thumbC = addTube(thumbPts, 0.098, 0.072, skin, 0.05);
-crease(thumbC, 0.7, 0.078);
-nailAt(new V3(0.93, 0.1, -0.25), new V3(0, 1, 0.1), 0.05, 0.07);
+const th = [[0.2, -0.01, -0.27], [0.43, 0.0, -0.4], [0.64, 0.02, -0.4], [0.83, -0.02, -0.34], [0.97, -0.06, -0.26]];
+const thumbC = addTube(th.map(p => new V3(p[0], p[1], p[2])), 0.092, 0.062, skin, 0.03);
+nailAt(new V3(0.95, 0.002, -0.3), new V3(0.15, 1, 0.1), 0.045, 0.065);
+tips.push(new V3(0.97, -0.06, -0.26));
 const wristC = new THREE.Mesh(taper(new THREE.CatmullRomCurve3([new V3(0.1, 0, 0), new V3(-0.3, 0.0, 0.0), new V3(-0.7, 0.0, 0.0)]), u => 0.17 + 0.02 * u, 16, 28, (u, o) => o.copy(cBase)), skin);
 hg.add(wristC);
 const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.36, 28, 1, true), cuffMat);
@@ -1121,7 +1131,7 @@ hg.add(sleeve);
 {
   const ca = 0.9397, sa = 0.342;
   const B = new THREE.Matrix4().makeBasis(new V3(-ca, 0, -sa), new V3(sa, 0, -ca), new V3(0, -1, 0));
-  const P0 = new V3(0.98, -0.02, -0.14);
+  const P0 = tips[0].clone().add(tips[4]).multiplyScalar(0.5).add(new V3(0, 0.01, 0));
   const off = P0.clone().applyMatrix4(B).negate();
   hg.matrixAutoUpdate = false;
   hg.matrix.copy(B).setPosition(off);
